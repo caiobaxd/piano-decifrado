@@ -1,0 +1,3521 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Piano Decifrado — Teoria Musical Interativa</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter e JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome para Ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        studio: {
+                            950: '#050505',
+                            900: '#0d0d0d',
+                            800: '#171717',
+                            700: '#262626',
+                            600: '#404040',
+                        },
+                        ivory: {
+                            50: '#ffffff',
+                            100: '#f5f5f5',
+                            200: '#e5e5e5',
+                            300: '#d4d4d4',
+                            400: '#a3a3a3',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos personalizados para o teclado de piano e animações */
+        body {
+            background-color: #050505;
+            color: #fafafa;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* =========================================================
+           ANIMAÇÕES CSS E EFEITOS VISUAIS MONOCROMÁTICOS (PRETO & BRANCO)
+           ========================================================= */
+        @keyframes floatPianoDeck {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        @keyframes pulseSpotlight {
+            0%, 100% { opacity: 0.22; transform: scale(1); }
+            50% { opacity: 0.42; transform: scale(1.06); }
+        }
+
+        @keyframes staggerSlideUp {
+            from { opacity: 0; transform: translateY(22px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes keyWaveDemo {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(3px); }
+        }
+
+        @keyframes equalizerBar {
+            0%, 100% { height: 4px; }
+            50% { height: 15px; }
+        }
+
+        .hero-spotlight {
+            animation: pulseSpotlight 8s ease-in-out infinite;
+        }
+
+        .hero-deck-float {
+            animation: floatPianoDeck 6s ease-in-out infinite;
+        }
+
+        .hero-stagger-1 { animation: staggerSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both; }
+        .hero-stagger-2 { animation: staggerSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both; }
+        .hero-stagger-3 { animation: staggerSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both; }
+        .hero-stagger-4 { animation: staggerSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both; }
+        .hero-stagger-5 { animation: staggerSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both; }
+
+        .eq-bar-1 { animation: equalizerBar 0.7s ease-in-out infinite; }
+        .eq-bar-2 { animation: equalizerBar 0.5s ease-in-out 0.15s infinite; }
+        .eq-bar-3 { animation: equalizerBar 0.65s ease-in-out 0.3s infinite; }
+        .eq-bar-4 { animation: equalizerBar 0.55s ease-in-out 0.25s infinite; }
+
+        .hero-transition-out {
+            opacity: 0;
+            transform: scale(0.98) translateY(-12px);
+            pointer-events: none;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .app-transition-in {
+            animation: staggerSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Micro-interações nos botões */
+        .btn-shine {
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-shine::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.6s ease;
+        }
+        .btn-shine:hover::after {
+            left: 140%;
+        }
+
+        /* Scrollbar personalizada monocromática */
+        ::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d0d0d;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #262626;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #525252;
+        }
+
+        /* Container do Piano (Ébano Polido) */
+        .piano-wrapper {
+            position: relative;
+            display: flex;
+            background: #020202;
+            padding: 14px 14px 18px 14px;
+            border-radius: 16px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.95), inset 0 1px 2px rgba(255, 255, 255, 0.12);
+            border: 1px solid #262626;
+        }
+
+        /* Friso minimalista prateado/grafite acima das teclas */
+        .piano-felt {
+            position: absolute;
+            top: 10px;
+            left: 14px;
+            right: 14px;
+            height: 4px;
+            background: linear-gradient(90deg, #171717, #737373, #171717);
+            z-index: 20;
+            border-radius: 2px;
+        }
+
+        .piano-keys {
+            position: relative;
+            display: flex;
+            width: 100%;
+            height: 220px;
+        }
+
+        @media (max-width: 768px) {
+            .piano-keys {
+                height: 180px;
+                min-width: 880px;
+            }
+        }
+
+        /* Tecla Branca (Marfim) */
+        .key-white {
+            position: relative;
+            flex: 1;
+            height: 100%;
+            background: linear-gradient(180deg, #ffffff 0%, #f5f5f5 85%, #d4d4d4 100%);
+            border: 1px solid #a3a3a3;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            margin: 0 1px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            padding-bottom: 12px;
+            transition: transform 0.06s ease, background 0.12s ease, box-shadow 0.12s ease;
+            box-shadow: 0 5px 0 #737373, 0 8px 10px rgba(0, 0, 0, 0.6);
+            z-index: 1;
+        }
+
+        .key-white:hover {
+            background: linear-gradient(180deg, #ffffff 0%, #fafafa 92%, #e5e5e5 100%);
+        }
+
+        /* Tecla Branca Pressionada / Tocando agora */
+        .key-white.playing {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #525252, 0 2px 4px rgba(0, 0, 0, 0.7);
+            background: linear-gradient(180deg, #e5e5e5 0%, #a3a3a3 100%) !important;
+        }
+
+        /* Destaque de Escala/Acorde na Tecla Branca (Alto Contraste P&B) */
+        .key-white.active-note {
+            background: linear-gradient(180deg, #e5e5e5 0%, #a3a3a3 80%, #737373 100%);
+            border-color: #262626;
+        }
+        .key-white.active-root {
+            background: linear-gradient(180deg, #404040 0%, #171717 85%, #000000 100%);
+            border-color: #ffffff;
+            box-shadow: 0 5px 0 #000000, inset 0 0 0 1px rgba(255,255,255,0.4);
+        }
+        .key-white.quiz-correct {
+            background: linear-gradient(180deg, #dcfce7 0%, #86efac 80%, #22c55e 100%) !important;
+        }
+        .key-white.quiz-wrong {
+            background: linear-gradient(180deg, #fee2e2 0%, #fca5a5 80%, #ef4444 100%) !important;
+        }
+
+        /* Tecla Preta (Ébano) */
+        .key-black {
+            position: absolute;
+            top: 0;
+            height: 62%;
+            background: linear-gradient(180deg, #262626 0%, #121212 85%, #000000 100%);
+            border: 1px solid #000000;
+            border-top: none;
+            border-radius: 0 0 6px 6px;
+            cursor: pointer;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            padding-bottom: 10px;
+            transition: transform 0.06s ease, background 0.12s ease, box-shadow 0.12s ease;
+            box-shadow: 0 5px 0 #000000, 0 8px 12px rgba(0, 0, 0, 0.85), inset 0 -2px 3px rgba(255, 255, 255, 0.12);
+        }
+
+        .key-black:hover {
+            background: linear-gradient(180deg, #333333 0%, #171717 85%, #050505 100%);
+        }
+
+        /* Tecla Preta Pressionada */
+        .key-black.playing {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #000000, 0 3px 5px rgba(0, 0, 0, 0.9);
+            background: linear-gradient(180deg, #737373 0%, #404040 100%) !important;
+        }
+
+        /* Destaque de Escala/Acorde na Tecla Preta */
+        .key-black.active-note {
+            background: linear-gradient(180deg, #737373 0%, #525252 85%, #262626 100%);
+            border-color: #d4d4d4;
+            box-shadow: 0 5px 0 #0a0a0a, 0 0 12px rgba(255, 255, 255, 0.25);
+        }
+        .key-black.active-root {
+            background: linear-gradient(180deg, #ffffff 0%, #e5e5e5 85%, #a3a3a3 100%);
+            border-color: #000000;
+            box-shadow: 0 5px 0 #000000, 0 0 15px rgba(255, 255, 255, 0.5);
+        }
+        .key-black.quiz-correct {
+            background: linear-gradient(180deg, #22c55e 0%, #15803d 100%) !important;
+        }
+        .key-black.quiz-wrong {
+            background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%) !important;
+        }
+
+        /* Animação suave para os cards */
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Indicador de Dó Central (C4) */
+        .middle-c-badge {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #000000;
+            color: #ffffff;
+            border: 1px solid #525252;
+            font-size: 9px;
+            font-weight: 800;
+            padding: 1px 4px;
+            border-radius: 4px;
+            line-height: 1.1;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Estilo de termo com tooltip didático */
+        .glossary-term-trigger {
+            border-bottom: 1.5px dotted #a3a3a3;
+            cursor: help;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: color 0.15s ease, border-color 0.15s ease;
+        }
+        .glossary-term-trigger:hover {
+            color: #ffffff;
+            border-color: #ffffff;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-white/20 selection:text-white">
+
+    <!-- Notificação Toast Customizada (Substitui alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- =========================================================================
+         TELA INICIAL / LANDING HERO EXCLUSIVA (ESTÉTICA PIANO DE CAUDA P&B)
+         ========================================================================= -->
+    <section id="landing-hero" class="relative min-h-screen flex flex-col justify-between overflow-hidden bg-[#050505] text-white">
+        <!-- Holofote suave monocromático e grade sutil de fundo -->
+        <div class="hero-spotlight absolute top-0 left-1/2 -translate-x-1/2 w-[780px] h-[420px] rounded-full bg-white/[0.07] blur-[140px] pointer-events-none"></div>
+        <div class="absolute inset-0 bg-[radial-gradient(#262626_1px,transparent_1px)] [background-size:28px_28px] opacity-25 pointer-events-none"></div>
+
+        <!-- Barra Superior Minimalista -->
+        <header class="relative z-10 max-w-6xl w-full mx-auto px-6 sm:px-10 pt-7 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <!-- Ícone de Teclas Pretas e Brancas -->
+                <div class="w-9 h-9 rounded-xl bg-white text-black flex items-center justify-center shadow-lg shadow-white/10">
+                    <div class="flex items-start gap-[2px] h-5">
+                        <span class="w-1.5 h-full bg-black rounded-b-[1px]"></span>
+                        <span class="w-1.5 h-3.5 bg-black rounded-b-[1px]"></span>
+                        <span class="w-1.5 h-full bg-black rounded-b-[1px]"></span>
+                    </div>
+                </div>
+                <span class="text-base sm:text-lg font-extrabold tracking-tight text-white">Piano <span class="text-neutral-400 font-medium">Decifrado</span></span>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <button onclick="enterApp('chords')" class="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-xs sm:text-sm font-semibold text-neutral-200 transition-all">
+                    Abrir estúdio
+                </button>
+            </div>
+        </header>
+
+        <!-- Conteúdo Centralizado de Alto Contraste -->
+        <div class="relative z-10 max-w-5xl w-full mx-auto px-6 sm:px-10 py-10 flex flex-col items-center text-center my-auto">
+            
+            <!-- Tag Superior -->
+            <div class="hero-stagger-1 inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-neutral-900/90 border border-neutral-800 text-neutral-300 text-xs font-medium mb-6">
+                <span class="flex gap-1">
+                    <span class="w-1.5 h-3 bg-white rounded-xs"></span>
+                    <span class="w-1.5 h-3 bg-neutral-600 rounded-xs"></span>
+                    <span class="w-1.5 h-3 bg-white rounded-xs"></span>
+                </span>
+                <span>Teoria musical visual em preto e branco</span>
+            </div>
+
+            <!-- Título Principal -->
+            <h1 class="hero-stagger-2 text-4xl sm:text-6xl lg:text-[66px] font-extrabold tracking-tight leading-[1.06] text-white max-w-3xl">
+                Domine as teclas.<br>
+                <span class="text-neutral-400">Sem partituras difíceis.</span>
+            </h1>
+
+            <!-- Subtítulo -->
+            <p class="hero-stagger-3 text-sm sm:text-lg text-neutral-400 max-w-xl leading-relaxed mt-5">
+                Visualize escalas, acordes e campos harmônicos iluminados diretamente no teclado com áudio realista. Do seu primeiro Dó Central até progressões completas.
+            </p>
+
+            <!-- Botões Solicitados ("Começar agora" e "Nunca estudei teoria") -->
+            <div class="hero-stagger-4 flex flex-wrap items-center justify-center gap-3.5 mt-8">
+                <button onclick="enterApp('chords')" class="btn-shine px-7 py-3.5 rounded-xl bg-white hover:bg-neutral-200 text-black font-extrabold text-sm shadow-xl shadow-white/10 transition-all transform hover:-translate-y-0.5 flex items-center gap-2.5">
+                    <span>Começar agora</span>
+                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                </button>
+
+                <button onclick="enterApp('start')" class="px-7 py-3.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-white font-semibold text-sm transition-all transform hover:-translate-y-0.5 flex items-center gap-2">
+                    <i class="fa-solid fa-seedling text-neutral-400 text-xs"></i>
+                    <span>Nunca estudei teoria</span>
+                </button>
+            </div>
+
+            <!-- Console Interativo de Teclado de Cauda (Exclusivo P&B) -->
+            <div class="hero-stagger-5 hero-deck-float w-full max-w-2xl mt-12">
+                <div class="bg-neutral-950 border border-neutral-800 rounded-3xl p-4 sm:p-5 shadow-[0_30px_70px_rgba(0,0,0,0.9)]">
+                    <!-- Barra de Controle do Preview -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-3.5 border-b border-neutral-900 px-1">
+                        <div class="flex items-center gap-2.5">
+                            <span id="hero-chord-badge" class="px-2.5 py-1 rounded-lg bg-white text-black font-mono font-extrabold text-xs">
+                                Cmaj7 • Dó com 7ª Maior
+                            </span>
+                            <span id="hero-notes-label" class="text-xs font-mono text-neutral-400 hidden sm:inline">
+                                Notas: C · E · G · B
+                            </span>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <!-- Equalizador Monocromático -->
+                            <div id="hero-eq" class="hidden items-end gap-0.5 h-4 mr-1">
+                                <span class="w-1 bg-white rounded-full eq-bar-1"></span>
+                                <span class="w-1 bg-neutral-400 rounded-full eq-bar-2"></span>
+                                <span class="w-1 bg-white rounded-full eq-bar-3"></span>
+                                <span class="w-1 bg-neutral-400 rounded-full eq-bar-4"></span>
+                            </div>
+                            <button onclick="playHeroPreviewChord()" class="px-3.5 py-1.5 rounded-lg bg-neutral-800 hover:bg-white hover:text-black text-white border border-neutral-700 text-xs font-bold transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-play text-[10px]"></i>
+                                <span>Tocar Acorde</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Teclado Panorâmico Interativo (1 Oitava de Cauda) -->
+                    <div class="relative flex h-32 sm:h-36 select-none gap-1 bg-black p-2 rounded-2xl border border-neutral-900">
+                        <!-- C (Ativa) -->
+                        <div onclick="playMidiNote(60, 1.2, 0.75)" class="flex-1 bg-gradient-to-b from-neutral-200 to-neutral-400 rounded-b-xl border-b-4 border-neutral-600 flex flex-col justify-end items-center pb-2.5 cursor-pointer transition-transform active:translate-y-1">
+                            <span class="w-6 h-6 rounded-full bg-black text-white font-extrabold text-[11px] flex items-center justify-center shadow">C</span>
+                        </div>
+                        <!-- D -->
+                        <div onclick="playMidiNote(62, 1.2, 0.75)" class="flex-1 bg-gradient-to-b from-white to-neutral-200 rounded-b-xl border-b-4 border-neutral-400 flex flex-col justify-end items-center pb-2.5 cursor-pointer hover:bg-white transition-transform active:translate-y-1">
+                            <span class="text-[11px] font-bold text-neutral-400">D</span>
+                        </div>
+                        <!-- E (Ativa) -->
+                        <div onclick="playMidiNote(64, 1.2, 0.75)" class="flex-1 bg-gradient-to-b from-neutral-200 to-neutral-400 rounded-b-xl border-b-4 border-neutral-600 flex flex-col justify-end items-center pb-2.5 cursor-pointer transition-transform active:translate-y-1">
+                            <span class="w-6 h-6 rounded-full bg-neutral-800 text-white font-extrabold text-[11px] flex items-center justify-center shadow">E</span>
+                        </div>
+                        <!-- F -->
+                        <div onclick="playMidiNote(65, 1.2, 0.75)" class="flex-1 bg-gradient-to-b from-white to-neutral-200 rounded-b-xl border-b-4 border-neutral-400 flex flex-col justify-end items-center pb-2.5 cursor-pointer hover:bg-white transition-transform active:translate-y-1">
+                            <span class="text-[11px] font-bold text-neutral-400">F</span>
+                        </div>
+                        <!-- G (Ativa) -->
+                        <div onclick="playMidiNote(67, 1.2, 0.75)" class="flex-1 bg-gradient-to-b from-neutral-200 to-neutral-400 rounded-b-xl border-b-4 border-neutral-600 flex flex-col justify-end items-center pb-2.5 cursor-pointer transition-transform active:translate-y-1">
+                            <span class="w-6 h-6 rounded-full bg-neutral-800 text-white font-extrabold text-[11px] flex items-center justify-center shadow">G</span>
+                        </div>
+                        <!-- A -->
+                        <div onclick="playMidiNote(69, 1.2, 0.75)" class="flex-1 bg-gradient-to-b from-white to-neutral-200 rounded-b-xl border-b-4 border-neutral-400 flex flex-col justify-end items-center pb-2.5 cursor-pointer hover:bg-white transition-transform active:translate-y-1">
+                            <span class="text-[11px] font-bold text-neutral-400">A</span>
+                        </div>
+                        <!-- B (Ativa) -->
+                        <div onclick="playMidiNote(71, 1.2, 0.75)" class="flex-1 bg-gradient-to-b from-neutral-200 to-neutral-400 rounded-b-xl border-b-4 border-neutral-600 flex flex-col justify-end items-center pb-2.5 cursor-pointer transition-transform active:translate-y-1">
+                            <span class="w-6 h-6 rounded-full bg-neutral-800 text-white font-extrabold text-[11px] flex items-center justify-center shadow">B</span>
+                        </div>
+
+                        <!-- Teclas Pretas (Ébano) -->
+                        <div onclick="playMidiNote(61, 1.2, 0.75)" class="absolute top-2 left-[10.8%] w-[8%] h-[56%] bg-gradient-to-b from-neutral-800 to-black rounded-b-lg border-b-4 border-black shadow-xl cursor-pointer active:translate-y-1"></div>
+                        <div onclick="playMidiNote(63, 1.2, 0.75)" class="absolute top-2 left-[24.8%] w-[8%] h-[56%] bg-gradient-to-b from-neutral-800 to-black rounded-b-lg border-b-4 border-black shadow-xl cursor-pointer active:translate-y-1"></div>
+                        <div onclick="playMidiNote(66, 1.2, 0.75)" class="absolute top-2 left-[53.2%] w-[8%] h-[56%] bg-gradient-to-b from-neutral-800 to-black rounded-b-lg border-b-4 border-black shadow-xl cursor-pointer active:translate-y-1"></div>
+                        <div onclick="playMidiNote(68, 1.2, 0.75)" class="absolute top-2 left-[67.4%] w-[8%] h-[56%] bg-gradient-to-b from-neutral-800 to-black rounded-b-lg border-b-4 border-black shadow-xl cursor-pointer active:translate-y-1"></div>
+                        <div onclick="playMidiNote(70, 1.2, 0.75)" class="absolute top-2 left-[81.5%] w-[8%] h-[56%] bg-gradient-to-b from-neutral-800 to-black rounded-b-lg border-b-4 border-black shadow-xl cursor-pointer active:translate-y-1"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rodapé Minimalista do Hero -->
+        <div class="relative z-10 max-w-6xl w-full mx-auto px-6 sm:px-10 pb-6 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-500 border-t border-neutral-900 pt-4">
+            <span>Clique nas teclas acima ou em <strong>Tocar Acorde</strong> para testar o som</span>
+            <div class="flex items-center gap-5 font-mono text-[11px]">
+                <span>36 TECLAS INTERATIVAS</span>
+                <span>•</span>
+                <span>GLOSSÁRIO PARA INICIANTES</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================================
+         APLICAÇÃO PRINCIPAL (TEMA MONOCROMÁTICO PRETO & BRANCO)
+         ========================================================================= -->
+    <div id="main-app-shell" class="hidden flex-col min-h-screen bg-[#050505]">
+
+    <!-- Tooltip Flutuante Global ("O que é isso?") -->
+    <div id="global-tooltip" class="fixed z-50 max-w-xs bg-neutral-900 border border-white/30 text-neutral-100 p-3.5 rounded-xl shadow-2xl pointer-events-none opacity-0 transition-opacity duration-150 text-xs leading-relaxed">
+        <div class="flex items-center justify-between gap-2 mb-1">
+            <span id="tooltip-title" class="font-extrabold text-white uppercase tracking-wider text-[11px]">Termo</span>
+            <span class="text-[10px] text-neutral-400 font-mono">Dica Rápida</span>
+        </div>
+        <p id="tooltip-body" class="text-neutral-300"></p>
+    </div>
+
+    <!-- DRAWER LATERAL: GLOSSÁRIO DO INICIANTE -->
+    <div id="glossary-backdrop" onclick="toggleGlossary(false)" class="fixed inset-0 bg-black/80 backdrop-blur-xs z-50 hidden transition-opacity"></div>
+    <aside id="glossary-drawer" class="fixed top-0 right-0 h-full w-full sm:w-[440px] bg-neutral-950 border-l border-neutral-800 z-50 transform translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
+        <div class="p-5 border-b border-neutral-800 flex items-center justify-between bg-black">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-white text-black flex items-center justify-center font-bold">
+                    <i class="fa-solid fa-book-open"></i>
+                </div>
+                <div>
+                    <h2 class="text-base font-extrabold text-white">Glossário do Iniciante</h2>
+                    <p class="text-[11px] text-neutral-400">Termos musicais traduzidos sem complicação</p>
+                </div>
+            </div>
+            <button onclick="toggleGlossary(false)" class="w-8 h-8 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-neutral-300 flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Busca e Filtros do Glossário -->
+        <div class="p-4 border-b border-neutral-800 bg-neutral-950 space-y-3">
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500 text-xs"></i>
+                <input type="text" id="glossary-search" oninput="renderGlossaryList()" placeholder="Buscar termo (ex: Tônica, Tríade, Inversão...)"
+                       class="w-full bg-black border border-neutral-800 focus:border-white rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-neutral-600 outline-none transition">
+            </div>
+            <div id="glossary-categories" class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+                <!-- Preenchido via JS -->
+            </div>
+        </div>
+
+        <!-- Lista de Termos -->
+        <div id="glossary-list" class="flex-1 overflow-y-auto p-4 space-y-3">
+            <!-- Preenchido via JS -->
+        </div>
+    </aside>
+
+    <!-- CABEÇALHO PRINCIPAL -->
+    <header class="sticky top-0 z-40 bg-black/95 backdrop-blur-md border-b border-neutral-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                
+                <!-- Logo & Título -->
+                <div class="flex items-center justify-between">
+                    <div onclick="returnToHero()" class="flex items-center gap-3 cursor-pointer group" title="Voltar para a tela inicial">
+                        <div class="w-10 h-10 rounded-xl bg-white text-black flex items-center justify-center shadow-lg shadow-white/10 group-hover:scale-105 transition-transform">
+                            <i class="fa-solid fa-music text-lg"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-extrabold tracking-tight text-white flex items-center gap-2">
+                                Piano <span class="text-neutral-400 font-semibold">Decifrado</span>
+                                <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-neutral-900 text-neutral-300 border border-neutral-700">Preto & Branco</span>
+                            </h1>
+                            <p class="text-xs text-neutral-400 hidden sm:block">Aprenda teoria musical no piano do zero absoluto</p>
+                        </div>
+                    </div>
+
+                    <!-- Botão Glossário Mobile -->
+                    <div class="flex items-center gap-2 md:hidden">
+                        <button onclick="toggleGlossary(true)" class="px-3 py-1.5 rounded-lg bg-white text-black text-xs font-extrabold flex items-center gap-1.5">
+                            <i class="fa-solid fa-book-open"></i> Glossário
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Seletor Global de Tônica + Botão Glossário + Volume -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- Seletor de Tônica com Tooltip -->
+                    <div class="flex items-center bg-neutral-950 p-1 rounded-xl border border-neutral-800 overflow-x-auto max-w-full">
+                        <span onclick="showGlossaryTerm('tonica')" onmouseenter="showTooltip(event, 'tonica')" onmouseleave="hideTooltip()"
+                              class="glossary-term-trigger text-[11px] font-bold uppercase tracking-wider text-neutral-300 px-2.5 hidden sm:inline-flex">
+                            Tônica <i class="fa-regular fa-circle-question text-white text-[10px]"></i>
+                        </span>
+                        <div id="global-root-selector" class="flex items-center gap-1">
+                            <!-- Preenchido via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Botão Glossário do Iniciante (Desktop) -->
+                    <button onclick="toggleGlossary(true)" class="hidden md:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-neutral-200 text-black text-xs font-extrabold transition shadow-sm">
+                        <i class="fa-solid fa-book-open"></i>
+                        <span>Glossário do Iniciante</span>
+                    </button>
+
+                    <!-- Controle de Volume -->
+                    <div class="hidden xl:flex items-center gap-2 bg-neutral-950 px-3 py-1.5 rounded-xl border border-neutral-800">
+                        <i id="volume-icon" class="fa-solid fa-volume-high text-white text-xs cursor-pointer" onclick="toggleMute()"></i>
+                        <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="0.65" 
+                               class="w-16 accent-white cursor-pointer h-1.5 bg-neutral-800 rounded-lg"
+                               oninput="updateVolume(this.value)">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barra de Navegação dos Módulos (Abas) -->
+            <nav class="flex space-x-1.5 overflow-x-auto pb-2.5 pt-1 no-scrollbar" aria-label="Módulos de Estudo">
+                <button onclick="switchTab('start')" id="tab-start" class="tab-btn active flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all whitespace-nowrap bg-white text-black shadow-md shadow-white/10">
+                    <i class="fa-solid fa-seedling"></i>
+                    <span>Comece Aqui (Passo a Passo)</span>
+                </button>
+                <button onclick="switchTab('scales')" id="tab-scales" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap text-neutral-400 hover:bg-neutral-900 hover:text-white">
+                    <i class="fa-solid fa-stairs"></i>
+                    <span>1. Escalas</span>
+                </button>
+                <button onclick="switchTab('chords')" id="tab-chords" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap text-neutral-400 hover:bg-neutral-900 hover:text-white">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>2. Acordes</span>
+                </button>
+                <button onclick="switchTab('harmony')" id="tab-harmony" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap text-neutral-400 hover:bg-neutral-900 hover:text-white">
+                    <i class="fa-solid fa-diagram-project"></i>
+                    <span>3. Campo Harmônico</span>
+                </button>
+                <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap text-neutral-400 hover:bg-neutral-900 hover:text-white">
+                    <i class="fa-solid fa-gamepad"></i>
+                    <span>4. Praticar</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col gap-5">
+
+        <!-- SEÇÃO DO TECLADO DE PIANO INTERATIVO (SEMPRE VISÍVEL) -->
+        <section class="bg-neutral-950 border border-neutral-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+            <!-- Barra de Ferramentas do Teclado -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-neutral-400 mr-1">Nome nas Teclas:</span>
+                    
+                    <div class="inline-flex rounded-lg bg-black p-1 border border-neutral-800">
+                        <button onclick="setLabelMode('both')" id="lbl-both" class="lbl-btn px-2.5 py-1 rounded-md text-xs font-bold bg-white text-black transition">
+                            Dó / C (Iniciante)
+                        </button>
+                        <button onclick="setLabelMode('cifra')" id="lbl-cifra" class="lbl-btn px-2.5 py-1 rounded-md text-xs font-medium text-neutral-400 hover:text-white transition">
+                            Só Cifras (C, D, E)
+                        </button>
+                        <button onclick="setLabelMode('intervals')" id="lbl-intervals" class="lbl-btn px-2.5 py-1 rounded-md text-xs font-medium text-neutral-400 hover:text-white transition">
+                            Graus / Intervalos
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Botões Auxiliares para Iniciantes -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="toggleMiddleC()" id="btn-middle-c" class="px-2.5 py-1.5 rounded-lg bg-white text-black border border-white text-xs font-bold transition flex items-center gap-1.5" title="Destaca onde fica o Dó Central (referência principal do piano)">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <span>Dó Central (C4)</span>
+                    </button>
+
+                    <button onclick="toggleQwertyHints()" id="btn-qwerty-hints" class="hidden md:flex px-2.5 py-1.5 rounded-lg bg-black hover:bg-neutral-900 text-neutral-300 border border-neutral-800 text-xs font-semibold transition items-center gap-1.5" title="Mostra qual tecla do teclado do PC toca cada nota">
+                        <i class="fa-regular fa-keyboard text-white"></i>
+                        <span>Teclas PC</span>
+                    </button>
+
+                    <button onclick="clearPiano()" class="px-2.5 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-neutral-200 text-xs font-medium border border-neutral-800 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-eraser text-white"></i>
+                        <span>Limpar</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Legenda Visual Permanente em Preto & Branco -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-3 py-2 rounded-xl bg-black border border-neutral-800 text-xs">
+                <div class="flex flex-wrap items-center gap-4">
+                    <span class="font-semibold text-neutral-400">Legenda das Teclas:</span>
+                    <span class="flex items-center gap-1.5 text-neutral-200">
+                        <span class="w-3.5 h-3.5 rounded-md bg-neutral-900 inline-block border-2 border-white shadow"></span>
+                        <strong>Preto Intenso (Borda Branca)</strong> = Tônica (Nota Base)
+                    </span>
+                    <span class="flex items-center gap-1.5 text-neutral-200">
+                        <span class="w-3.5 h-3.5 rounded-md bg-neutral-400 inline-block border border-neutral-600"></span>
+                        <strong>Cinza Prateado</strong> = Notas da Escala ou Acorde
+                    </span>
+                </div>
+                <span id="last-played-note" class="font-mono text-white font-semibold text-xs">Clique em qualquer tecla para ouvir</span>
+            </div>
+
+            <!-- Piano Renderizado (Scroll horizontal em telas pequenas) -->
+            <div class="overflow-x-auto pb-2">
+                <div class="piano-wrapper">
+                    <div class="piano-felt"></div>
+                    <div id="piano-container" class="piano-keys">
+                        <!-- As 3 oitavas (C3 a B5 - 36 teclas) serão geradas via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dica de uso QWERTY -->
+            <div class="mt-2 flex items-center justify-between text-[11px] text-neutral-500">
+                <span><i class="fa-solid fa-hand-pointer mr-1 text-neutral-400"></i> Dica: Observe o padrão de <strong>2 teclas pretas</strong> (o Dó fica sempre à esquerda delas) e <strong>3 teclas pretas</strong> (o Fá fica à esquerda delas).</span>
+                <span class="hidden sm:inline">Atalho PC: fileiras <strong>Z-M</strong> e <strong>Q-U</strong></span>
+            </div>
+        </section>
+
+        <!-- ÁREA DINÂMICA DOS MÓDULOS -->
+        <section id="module-content" class="fade-in">
+            <!-- O conteúdo do módulo ativo será injetado aqui via JavaScript -->
+        </section>
+
+    </main>
+
+    <!-- RODAPÉ -->
+    <footer class="border-t border-neutral-900 bg-black py-5 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-500">
+            <div class="flex items-center gap-2">
+                <button onclick="returnToHero()" class="font-semibold text-neutral-300 hover:text-white transition">Piano Decifrado</button>
+                <span>•</span>
+                <span>Teoria Musical Visual & Intuitiva em Preto e Branco</span>
+            </div>
+            <div>
+                Dúvida em algum termo? Abra o <button onclick="toggleGlossary(true)" class="text-white hover:underline font-semibold">Glossário do Iniciante</button>
+            </div>
+        </div>
+    </footer>
+
+    </div> <!-- Fim de #main-app-shell -->
+
+    <!-- LÓGICA DA APLICAÇÃO E MOTOR DE ÁUDIO -->
+    <script>
+        /**
+         * =========================================================================
+         * 0. CONTROLE DA TELA INICIAL (LANDING HERO) E TRANSIÇÕES
+         * =========================================================================
+         */
+        function playHeroPreviewChord() {
+            const notes = [60, 64, 67, 71]; // Cmaj7 (C4, E4, G4, B4)
+            const eq = document.getElementById('hero-eq');
+            if (eq) {
+                eq.classList.remove('hidden');
+                eq.classList.add('flex');
+            }
+            notes.forEach((midi, idx) => {
+                setTimeout(() => {
+                    playMidiNote(midi, 1.5, 0.72);
+                }, idx * 55);
+            });
+            setTimeout(() => {
+                if (eq) {
+                    eq.classList.add('hidden');
+                    eq.classList.remove('flex');
+                }
+            }, 1450);
+        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos personalizados para o teclado de piano e animações */
+        body {
+            background-color: #0b0e14;
+            color: #f8fafc;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* =========================================================
+           ANIMAÇÕES CSS E EFEITOS VISUAIS DO HERO & INTERFACE
+           ========================================================= */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+            50% { transform: translateY(-10px) rotate(-0.5deg); }
+        }
+
+        @keyframes floatBadge {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.35; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.08); }
+        }
+
+        @keyframes staggerSlideUp {
+            from { opacity: 0; transform: translateY(22px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes underlineExpand {
+            from { width: 0%; opacity: 0; }
+            to { width: 100%; opacity: 1; }
+        }
+
+        @keyframes equalizerBar {
+            0%, 100% { height: 4px; }
+            50% { height: 14px; }
+        }
+
+        .hero-ambient-glow {
+            animation: pulseGlow 7s ease-in-out infinite;
+        }
+
+        .hero-card-float {
+            animation: floatSlow 6s ease-in-out infinite;
+        }
+
+        .hero-badge-float {
+            animation: floatBadge 4.5s ease-in-out infinite;
+        }
+
+        .hero-stagger-1 { animation: staggerSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both; }
+        .hero-stagger-2 { animation: staggerSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both; }
+        .hero-stagger-3 { animation: staggerSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both; }
+        .hero-stagger-4 { animation: staggerSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both; }
+        .hero-stagger-5 { animation: staggerSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both; }
+
+        .hero-underline-anim {
+            animation: underlineExpand 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
+        }
+
+        .eq-bar-1 { animation: equalizerBar 0.7s ease-in-out infinite; }
+        .eq-bar-2 { animation: equalizerBar 0.5s ease-in-out 0.15s infinite; }
+        .eq-bar-3 { animation: equalizerBar 0.65s ease-in-out 0.3s infinite; }
+
+        .hero-transition-out {
+            opacity: 0;
+            transform: scale(0.98) translateY(-12px);
+            pointer-events: none;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .app-transition-in {
+            animation: staggerSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Micro-interações nos botões e cards */
+        .btn-shine {
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-shine::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.6s ease;
+        }
+        .btn-shine:hover::after {
+            left: 140%;
+        }
+
+        /* Scrollbar personalizada */
+        ::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #131722;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2d3548;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* Container do Piano */
+        .piano-wrapper {
+            position: relative;
+            display: flex;
+            background: #05070c;
+            padding: 14px 14px 18px 14px;
+            border-radius: 16px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8), inset 0 2px 4px rgba(255, 255, 255, 0.08);
+            border: 1px solid #1e293b;
+        }
+
+        /* Feltro vermelho clássico acima das teclas */
+        .piano-felt {
+            position: absolute;
+            top: 10px;
+            left: 14px;
+            right: 14px;
+            height: 6px;
+            background: linear-gradient(90deg, #7f1d1d, #b91c1c, #7f1d1d);
+            z-index: 20;
+            border-radius: 2px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.6);
+        }
+
+        .piano-keys {
+            position: relative;
+            display: flex;
+            width: 100%;
+            height: 220px;
+        }
+
+        @media (max-width: 768px) {
+            .piano-keys {
+                height: 180px;
+                min-width: 880px; /* Permite scroll suave em telas muito pequenas */
+            }
+        }
+
+        /* Tecla Branca */
+        .key-white {
+            position: relative;
+            flex: 1;
+            height: 100%;
+            background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 85%, #cbd5e1 100%);
+            border: 1px solid #94a3b8;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            margin: 0 1px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            padding-bottom: 12px;
+            transition: transform 0.06s ease, background 0.12s ease, box-shadow 0.12s ease;
+            box-shadow: 0 5px 0 #64748b, 0 8px 10px rgba(0, 0, 0, 0.4);
+            z-index: 1;
+        }
+
+        .key-white:hover {
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 90%, #e2e8f0 100%);
+        }
+
+        /* Tecla Branca Pressionada / Tocando agora */
+        .key-white.playing {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #475569, 0 2px 4px rgba(0, 0, 0, 0.5);
+            background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%) !important;
+        }
+
+        /* Destaque de Escala/Acorde na Tecla Branca */
+        .key-white.active-note {
+            background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 80%, #7dd3fc 100%);
+            border-color: #0284c7;
+        }
+        .key-white.active-root {
+            background: linear-gradient(180deg, #fef3c7 0%, #fcd34d 80%, #f59e0b 100%);
+            border-color: #d97706;
+        }
+        .key-white.quiz-correct {
+            background: linear-gradient(180deg, #dcfce7 0%, #86efac 80%, #22c55e 100%) !important;
+        }
+        .key-white.quiz-wrong {
+            background: linear-gradient(180deg, #fee2e2 0%, #fca5a5 80%, #ef4444 100%) !important;
+        }
+
+        /* Tecla Preta */
+        .key-black {
+            position: absolute;
+            top: 0;
+            height: 62%;
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 85%, #020617 100%);
+            border: 1px solid #020617;
+            border-top: none;
+            border-radius: 0 0 6px 6px;
+            cursor: pointer;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            padding-bottom: 10px;
+            transition: transform 0.06s ease, background 0.12s ease, box-shadow 0.12s ease;
+            box-shadow: 0 5px 0 #020617, 0 8px 12px rgba(0, 0, 0, 0.7), inset 0 -2px 3px rgba(255, 255, 255, 0.15);
+        }
+
+        .key-black:hover {
+            background: linear-gradient(180deg, #334155 0%, #1e293b 85%, #0f172a 100%);
+        }
+
+        /* Tecla Preta Pressionada */
+        .key-black.playing {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #000000, 0 3px 5px rgba(0, 0, 0, 0.8);
+            background: linear-gradient(180deg, #d97706 0%, #b45309 100%) !important;
+        }
+
+        /* Destaque de Escala/Acorde na Tecla Preta */
+        .key-black.active-note {
+            background: linear-gradient(180deg, #0284c7 0%, #0369a1 85%, #0c4a6e 100%);
+            box-shadow: 0 5px 0 #082f49, 0 0 15px rgba(34, 211, 238, 0.4);
+        }
+        .key-black.active-root {
+            background: linear-gradient(180deg, #f59e0b 0%, #d97706 85%, #92400e 100%);
+            box-shadow: 0 5px 0 #451a03, 0 0 15px rgba(245, 158, 11, 0.5);
+        }
+        .key-black.quiz-correct {
+            background: linear-gradient(180deg, #22c55e 0%, #15803d 100%) !important;
+        }
+        .key-black.quiz-wrong {
+            background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%) !important;
+        }
+
+        /* Animação suave para os cards */
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Indicador de Dó Central (C4) */
+        .middle-c-badge {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #f59e0b;
+            color: #090d16;
+            font-size: 9px;
+            font-weight: 800;
+            padding: 1px 4px;
+            border-radius: 4px;
+            line-height: 1.1;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Estilo de termo com tooltip didático */
+        .glossary-term-trigger {
+            border-bottom: 1.5px dotted #fbbf24;
+            cursor: help;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: color 0.15s ease;
+        }
+        .glossary-term-trigger:hover {
+            color: #fbbf24;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+    <!-- Notificação Toast Customizada (Substitui alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- =========================================================================
+         TELA INICIAL / LANDING HERO (ESTILO VIOLÃO DECIFRADO ADAPTADO AO PIANO)
+         ========================================================================= -->
+    <section id="landing-hero" class="relative min-h-screen flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#181b24] via-[#13161f] to-[#0d1017] text-white">
+        <!-- Luzes ambientais de fundo animadas -->
+        <div class="hero-ambient-glow absolute -top-24 right-0 w-[520px] h-[520px] rounded-full bg-indigo-500/20 blur-[130px] pointer-events-none"></div>
+        <div class="hero-ambient-glow absolute bottom-0 -left-24 w-[420px] h-[420px] rounded-full bg-amber-500/10 blur-[120px] pointer-events-none" style="animation-delay: 3s;"></div>
+
+        <!-- Barra Superior do Hero -->
+        <div class="relative z-10 max-w-7xl w-full mx-auto px-6 sm:px-10 pt-7 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <!-- Ícone Minimalista de Piano / Círculo Dourado inspirado na referência -->
+                <div class="w-8 h-8 rounded-full border-[3px] border-amber-400 bg-studio-950 flex items-center justify-center shadow-lg shadow-amber-500/20">
+                    <div class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></div>
+                </div>
+                <span class="text-base sm:text-lg font-bold tracking-tight text-white">Piano Decifrado</span>
+            </div>
+
+            <button onclick="enterApp('chords')" class="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs sm:text-sm font-semibold text-slate-200 transition-all backdrop-blur-md">
+                Abrir o app
+            </button>
+        </div>
+
+        <!-- Conteúdo Central Dividido (Esquerda: Título e CTAs | Direita: Card Visual Interativo) -->
+        <div class="relative z-10 max-w-7xl w-full mx-auto px-6 sm:px-10 py-10 lg:py-0 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center my-auto">
+            
+            <!-- Coluna Esquerda: Headline & Chamadas para Ação -->
+            <div class="lg:col-span-6 space-y-6">
+                <!-- Pill Badge -->
+                <div class="hero-stagger-1 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-400/25 text-indigo-200 text-xs font-medium">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>Teoria musical aplicada ao piano</span>
+                </div>
+
+                <!-- Título Gigante -->
+                <h1 class="hero-stagger-2 text-5xl sm:text-6xl lg:text-[68px] font-extrabold tracking-tight leading-[1.03] text-slate-100">
+                    Entenda o<br>
+                    que você<br>
+                    <span class="relative inline-block text-amber-400">
+                        toca.
+                        <span class="hero-underline-anim block h-1.5 bg-amber-500/80 rounded-full mt-1"></span>
+                    </span>
+                </h1>
+
+                <!-- Subtítulo -->
+                <p class="hero-stagger-3 text-base sm:text-lg text-slate-300/90 max-w-md leading-relaxed font-normal">
+                    Acordes, escalas e campo harmônico desenhados nas teclas do piano, com som. Em qualquer tom, direto no navegador, sem instalar nada.
+                </p>
+
+                <!-- Botões Principais -->
+                <div class="hero-stagger-4 flex flex-wrap items-center gap-3.5 pt-2">
+                    <button onclick="enterApp('chords')" class="btn-shine px-6 py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-studio-950 font-extrabold text-sm shadow-xl shadow-amber-500/20 transition-all transform hover:-translate-y-0.5 flex items-center gap-2">
+                        <span>Começar agora</span>
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+
+                    <button onclick="enterApp('start')" class="px-6 py-3.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 text-slate-200 font-semibold text-sm transition-all transform hover:-translate-y-0.5">
+                        Nunca estudei teoria
+                    </button>
+                </div>
+
+                <!-- Estatísticas na Base (12 tons, 11 tipos de acorde, 4 módulos) -->
+                <div class="hero-stagger-5 flex items-center gap-8 sm:gap-10 pt-6 border-t border-white/10 max-w-md">
+                    <div>
+                        <div class="text-2xl sm:text-3xl font-extrabold text-white">12</div>
+                        <div class="text-xs text-slate-400 mt-0.5">tons</div>
+                    </div>
+                    <div>
+                        <div class="text-2xl sm:text-3xl font-extrabold text-white">11</div>
+                        <div class="text-xs text-slate-400 mt-0.5">tipos de acorde</div>
+                    </div>
+                    <div>
+                        <div class="text-2xl sm:text-3xl font-extrabold text-white">4</div>
+                        <div class="text-xs text-slate-400 mt-0.5">módulos práticos</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coluna Direita: Ilustração Flutuante do Teclado + Card Flutuante "C - Dó maior" -->
+            <div class="lg:col-span-6 flex justify-center lg:justify-end">
+                <div class="relative w-full max-w-[490px] pt-8 pb-10 px-2">
+                    
+                    <!-- Pílula Roxa Flutuante no Topo Esquerdo (igual à referência) -->
+                    <div class="hero-badge-float absolute top-1 left-2 sm:left-4 z-20 px-4 py-2 rounded-xl bg-[#6d5dfc] text-white text-xs font-mono font-semibold shadow-xl shadow-indigo-950/60 border border-indigo-400/30">
+                        Campo de C: C · Dm · Em · F · G · Am · B°
+                    </div>
+
+                    <!-- Card Principal do Mini-Piano Estilizado -->
+                    <div class="hero-card-float relative bg-[#1e2330] border border-white/10 rounded-3xl p-5 sm:p-6 shadow-[0_30px_60px_rgba(0,0,0,0.65)]">
+                        <!-- Detalhe de feltro vermelho e acabamento de madeira escura -->
+                        <div class="bg-[#12151e] rounded-2xl p-3.5 border border-white/5 shadow-inner">
+                            <div class="h-1.5 w-full bg-gradient-to-r from-red-900 via-red-600 to-red-900 rounded-full mb-2 opacity-80"></div>
+                            
+                            <!-- Mini Teclado Ilustrativo (1 Oitava C4 a B4) -->
+                            <div class="relative flex h-40 sm:h-44 select-none gap-1">
+                                <!-- C (Ativo - Dourado/Coral) -->
+                                <div onclick="playHeroPreviewChord()" class="hero-mini-key flex-1 bg-gradient-to-b from-amber-100 to-amber-300 rounded-b-xl border-b-4 border-amber-500 flex flex-col justify-end items-center pb-3 cursor-pointer transition-transform hover:scale-[1.02]">
+                                    <span class="w-7 h-7 rounded-full bg-rose-500 text-white font-extrabold text-xs flex items-center justify-center shadow-md">C</span>
+                                </div>
+                                <!-- D -->
+                                <div onclick="playMidiNote(62, 0.9, 0.7)" class="flex-1 bg-gradient-to-b from-slate-100 to-slate-200 rounded-b-xl border-b-4 border-slate-400 flex flex-col justify-end items-center pb-3 cursor-pointer hover:bg-white">
+                                    <span class="text-[11px] font-bold text-slate-400">D</span>
+                                </div>
+                                <!-- E (Ativo - Verde Esmeralda) -->
+                                <div onclick="playHeroPreviewChord()" class="hero-mini-key flex-1 bg-gradient-to-b from-emerald-100 to-emerald-300 rounded-b-xl border-b-4 border-emerald-500 flex flex-col justify-end items-center pb-3 cursor-pointer transition-transform hover:scale-[1.02]">
+                                    <span class="w-7 h-7 rounded-full bg-emerald-500 text-white font-extrabold text-xs flex items-center justify-center shadow-md">E</span>
+                                </div>
+                                <!-- F -->
+                                <div onclick="playMidiNote(65, 0.9, 0.7)" class="flex-1 bg-gradient-to-b from-slate-100 to-slate-200 rounded-b-xl border-b-4 border-slate-400 flex flex-col justify-end items-center pb-3 cursor-pointer hover:bg-white">
+                                    <span class="text-[11px] font-bold text-slate-400">F</span>
+                                </div>
+                                <!-- G (Ativo - Azul Ciano) -->
+                                <div onclick="playHeroPreviewChord()" class="hero-mini-key flex-1 bg-gradient-to-b from-cyan-100 to-cyan-300 rounded-b-xl border-b-4 border-cyan-500 flex flex-col justify-end items-center pb-3 cursor-pointer transition-transform hover:scale-[1.02]">
+                                    <span class="w-7 h-7 rounded-full bg-cyan-600 text-white font-extrabold text-xs flex items-center justify-center shadow-md">G</span>
+                                </div>
+                                <!-- A -->
+                                <div onclick="playMidiNote(69, 0.9, 0.7)" class="flex-1 bg-gradient-to-b from-slate-100 to-slate-200 rounded-b-xl border-b-4 border-slate-400 flex flex-col justify-end items-center pb-3 cursor-pointer hover:bg-white">
+                                    <span class="text-[11px] font-bold text-slate-400">A</span>
+                                </div>
+                                <!-- B -->
+                                <div onclick="playMidiNote(71, 0.9, 0.7)" class="flex-1 bg-gradient-to-b from-slate-100 to-slate-200 rounded-b-xl border-b-4 border-slate-400 flex flex-col justify-end items-center pb-3 cursor-pointer hover:bg-white">
+                                    <span class="text-[11px] font-bold text-slate-400">B</span>
+                                </div>
+
+                                <!-- Teclas Pretas do Mini Teclado -->
+                                <div onclick="playMidiNote(61, 0.9, 0.7)" class="absolute top-0 left-[10.5%] w-[8.5%] h-[58%] bg-gradient-to-b from-slate-800 to-slate-950 rounded-b-lg border-b-4 border-black shadow-lg cursor-pointer"></div>
+                                <div onclick="playMidiNote(63, 0.9, 0.7)" class="absolute top-0 left-[25%] w-[8.5%] h-[58%] bg-gradient-to-b from-slate-800 to-slate-950 rounded-b-lg border-b-4 border-black shadow-lg cursor-pointer"></div>
+                                <div onclick="playMidiNote(66, 0.9, 0.7)" class="absolute top-0 left-[53.5%] w-[8.5%] h-[58%] bg-gradient-to-b from-slate-800 to-slate-950 rounded-b-lg border-b-4 border-black shadow-lg cursor-pointer"></div>
+                                <div onclick="playMidiNote(68, 0.9, 0.7)" class="absolute top-0 left-[68%] w-[8.5%] h-[58%] bg-gradient-to-b from-slate-800 to-slate-950 rounded-b-lg border-b-4 border-black shadow-lg cursor-pointer"></div>
+                                <div onclick="playMidiNote(70, 0.9, 0.7)" class="absolute top-0 left-[82.5%] w-[8.5%] h-[58%] bg-gradient-to-b from-slate-800 to-slate-950 rounded-b-lg border-b-4 border-black shadow-lg cursor-pointer"></div>
+                            </div>
+                        </div>
+
+                        <!-- Card Flutuante Sobreposto no Canto Inferior Direito (Igual à referência) -->
+                        <div class="mt-4 sm:mt-0 sm:absolute sm:-bottom-7 sm:-right-5 z-30 bg-[#252b3b]/95 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:w-48 shadow-2xl">
+                            <div class="flex items-center justify-between">
+                                <span class="text-3xl font-extrabold text-white tracking-tight">C</span>
+                                <!-- Equalizador animado quando toca -->
+                                <div id="hero-eq" class="hidden items-end gap-0.5 h-4">
+                                    <span class="w-1 bg-amber-400 rounded-full eq-bar-1"></span>
+                                    <span class="w-1 bg-amber-400 rounded-full eq-bar-2"></span>
+                                    <span class="w-1 bg-amber-400 rounded-full eq-bar-3"></span>
+                                </div>
+                            </div>
+                            <div class="text-xs text-slate-300 mt-1 font-medium">
+                                Dó maior · <span class="text-rose-400 font-bold">C</span> <span class="text-emerald-400 font-bold">E</span> <span class="text-cyan-400 font-bold">G</span>
+                            </div>
+                            <button onclick="playHeroPreviewChord()" class="btn-shine mt-3 w-full py-2 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-studio-950 font-extrabold text-xs shadow-md transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-play text-[10px]"></i>
+                                <span>Ouvir</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rodapé sutil do Hero -->
+        <div class="relative z-10 max-w-7xl w-full mx-auto px-6 sm:px-10 pb-5 flex items-center justify-between text-[11px] text-slate-500">
+            <span>Clique em <strong>Ouvir</strong> no cartão para testar o áudio agora</span>
+            <span class="hidden sm:inline">100% Gratuito • Interativo no Navegador</span>
+        </div>
+    </section>
+
+    <!-- =========================================================================
+         APLICAÇÃO PRINCIPAL (OCULTA ATÉ O USUÁRIO ENTRAR PELO HERO)
+         ========================================================================= -->
+    <div id="main-app-shell" class="hidden flex-col min-h-screen">
+
+    <!-- Tooltip Flutuante Global ("O que é isso?") -->
+    <div id="global-tooltip" class="fixed z-50 max-w-xs bg-studio-800 border border-amber-500/50 text-slate-100 p-3.5 rounded-xl shadow-2xl pointer-events-none opacity-0 transition-opacity duration-150 text-xs leading-relaxed">
+        <div class="flex items-center justify-between gap-2 mb-1">
+            <span id="tooltip-title" class="font-extrabold text-amber-400 uppercase tracking-wider text-[11px]">Termo</span>
+            <span class="text-[10px] text-slate-400 font-mono">Dica Rápida</span>
+        </div>
+        <p id="tooltip-body" class="text-slate-200"></p>
+    </div>
+
+    <!-- DRAWER LATERAL: GLOSSÁRIO DO INICIANTE -->
+    <div id="glossary-backdrop" onclick="toggleGlossary(false)" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 hidden transition-opacity"></div>
+    <aside id="glossary-drawer" class="fixed top-0 right-0 h-full w-full sm:w-[440px] bg-studio-900 border-l border-studio-800 z-50 transform translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
+        <div class="p-5 border-b border-studio-800 flex items-center justify-between bg-studio-950">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center border border-amber-500/30">
+                    <i class="fa-solid fa-book-open"></i>
+                </div>
+                <div>
+                    <h2 class="text-base font-extrabold text-white">Glossário do Iniciante</h2>
+                    <p class="text-[11px] text-slate-400">Termos musicais traduzidos sem complicação</p>
+                </div>
+            </div>
+            <button onclick="toggleGlossary(false)" class="w-8 h-8 rounded-lg bg-studio-800 hover:bg-studio-700 text-slate-300 flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Busca e Filtros do Glossário -->
+        <div class="p-4 border-b border-studio-800 bg-studio-900/90 space-y-3">
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="text" id="glossary-search" oninput="renderGlossaryList()" placeholder="Buscar termo (ex: Tônica, Tríade, Inversão...)"
+                       class="w-full bg-studio-950 border border-studio-700 focus:border-amber-500 rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-slate-500 outline-none transition">
+            </div>
+            <div id="glossary-categories" class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+                <!-- Preenchido via JS -->
+            </div>
+        </div>
+
+        <!-- Lista de Termos -->
+        <div id="glossary-list" class="flex-1 overflow-y-auto p-4 space-y-3">
+            <!-- Preenchido via JS -->
+        </div>
+    </aside>
+
+    <!-- CABEÇALHO PRINCIPAL -->
+    <header class="sticky top-0 z-40 bg-studio-900/95 backdrop-blur-md border-b border-studio-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                
+                <!-- Logo & Título -->
+                <div class="flex items-center justify-between">
+                    <div onclick="returnToHero()" class="flex items-center gap-3 cursor-pointer group" title="Voltar para a tela inicial">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-studio-950 shadow-lg shadow-amber-500/20 group-hover:scale-105 transition-transform">
+                            <i class="fa-solid fa-music text-lg"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-extrabold tracking-tight text-white flex items-center gap-2">
+                                Piano <span class="text-amber-400">Decifrado</span>
+                                <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Guia Visual</span>
+                            </h1>
+                            <p class="text-xs text-slate-400 hidden sm:block">Aprenda teoria musical no piano do zero absoluto</p>
+                        </div>
+                    </div>
+
+                    <!-- Botão Glossário Mobile -->
+                    <div class="flex items-center gap-2 md:hidden">
+                        <button onclick="toggleGlossary(true)" class="px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold flex items-center gap-1.5">
+                            <i class="fa-solid fa-book-open"></i> Glossário
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Seletor Global de Tônica + Botão Glossário + Volume -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- Seletor de Tônica com Tooltip -->
+                    <div class="flex items-center bg-studio-950 p-1 rounded-xl border border-studio-800 overflow-x-auto max-w-full">
+                        <span onclick="showGlossaryTerm('tonica')" onmouseenter="showTooltip(event, 'tonica')" onmouseleave="hideTooltip()"
+                              class="glossary-term-trigger text-[11px] font-bold uppercase tracking-wider text-slate-300 px-2.5 hidden sm:inline-flex">
+                            Tônica <i class="fa-regular fa-circle-question text-amber-400 text-[10px]"></i>
+                        </span>
+                        <div id="global-root-selector" class="flex items-center gap-1">
+                            <!-- Preenchido via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Botão Glossário do Iniciante (Desktop) -->
+                    <button onclick="toggleGlossary(true)" class="hidden md:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-bold transition shadow-sm">
+                        <i class="fa-solid fa-book-open"></i>
+                        <span>Glossário do Iniciante</span>
+                    </button>
+
+                    <!-- Controle de Volume -->
+                    <div class="hidden xl:flex items-center gap-2 bg-studio-950 px-3 py-1.5 rounded-xl border border-studio-800">
+                        <i id="volume-icon" class="fa-solid fa-volume-high text-amber-400 text-xs cursor-pointer" onclick="toggleMute()"></i>
+                        <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="0.65" 
+                               class="w-16 accent-amber-500 cursor-pointer h-1.5 bg-studio-800 rounded-lg"
+                               oninput="updateVolume(this.value)">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barra de Navegação dos Módulos (Abas) -->
+            <nav class="flex space-x-1.5 overflow-x-auto pb-2.5 pt-1 no-scrollbar" aria-label="Módulos de Estudo">
+                <button onclick="switchTab('start')" id="tab-start" class="tab-btn active flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all whitespace-nowrap bg-amber-500 text-studio-950 shadow-md shadow-amber-500/20">
+                    <i class="fa-solid fa-seedling"></i>
+                    <span>Comece Aqui (Passo a Passo)</span>
+                </button>
+                <button onclick="switchTab('scales')" id="tab-scales" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap text-slate-300 hover:bg-studio-800 hover:text-white">
+                    <i class="fa-solid fa-stairs"></i>
+                    <span>1. Escalas</span>
+                </button>
+                <button onclick="switchTab('chords')" id="tab-chords" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap text-slate-300 hover:bg-studio-800 hover:text-white">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>2. Acordes</span>
+                </button>
+                <button onclick="switchTab('harmony')" id="tab-harmony" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap text-slate-300 hover:bg-studio-800 hover:text-white">
+                    <i class="fa-solid fa-diagram-project"></i>
+                    <span>3. Campo Harmônico</span>
+                </button>
+                <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap text-slate-300 hover:bg-studio-800 hover:text-white">
+                    <i class="fa-solid fa-gamepad"></i>
+                    <span>4. Praticar</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col gap-5">
+
+        <!-- SEÇÃO DO TECLADO DE PIANO INTERATIVO (SEMPRE VISÍVEL) -->
+        <section class="bg-studio-900/80 border border-studio-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+            <!-- Barra de Ferramentas do Teclado -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-1">Nome nas Teclas:</span>
+                    
+                    <div class="inline-flex rounded-lg bg-studio-950 p-1 border border-studio-800">
+                        <button onclick="setLabelMode('both')" id="lbl-both" class="lbl-btn px-2.5 py-1 rounded-md text-xs font-medium bg-studio-800 text-amber-400 transition">
+                            Dó / C (Iniciante)
+                        </button>
+                        <button onclick="setLabelMode('cifra')" id="lbl-cifra" class="lbl-btn px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white transition">
+                            Só Cifras (C, D, E)
+                        </button>
+                        <button onclick="setLabelMode('intervals')" id="lbl-intervals" class="lbl-btn px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white transition">
+                            Graus / Intervalos
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Botões Auxiliares para Iniciantes -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="toggleMiddleC()" id="btn-middle-c" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/40 text-xs font-semibold transition flex items-center gap-1.5" title="Destaca onde fica o Dó Central (referência principal do piano)">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <span>Dó Central (C4)</span>
+                    </button>
+
+                    <button onclick="toggleQwertyHints()" id="btn-qwerty-hints" class="hidden md:flex px-2.5 py-1.5 rounded-lg bg-studio-950 hover:bg-studio-800 text-slate-300 border border-studio-800 text-xs font-semibold transition items-center gap-1.5" title="Mostra qual tecla do teclado do PC toca cada nota">
+                        <i class="fa-regular fa-keyboard text-cyan-400"></i>
+                        <span>Teclas PC</span>
+                    </button>
+
+                    <button onclick="clearPiano()" class="px-2.5 py-1.5 rounded-lg bg-studio-800 hover:bg-studio-700 text-slate-200 text-xs font-medium border border-studio-700 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-eraser text-amber-400"></i>
+                        <span>Limpar</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Legenda Visual Permanente das Cores -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-3 py-2 rounded-xl bg-studio-950/90 border border-studio-800/80 text-xs">
+                <div class="flex flex-wrap items-center gap-4">
+                    <span class="font-semibold text-slate-400">Legenda das Cores:</span>
+                    <span class="flex items-center gap-1.5 text-slate-200">
+                        <span class="w-3.5 h-3.5 rounded-md bg-amber-400 inline-block shadow shadow-amber-400/50 border border-amber-600"></span>
+                        <strong>Dourado</strong> = Tônica (Nota Principal / Base)
+                    </span>
+                    <span class="flex items-center gap-1.5 text-slate-200">
+                        <span class="w-3.5 h-3.5 rounded-md bg-cyan-400 inline-block shadow shadow-cyan-400/50 border border-cyan-600"></span>
+                        <strong>Azul</strong> = Notas que formam a Escala ou Acorde
+                    </span>
+                </div>
+                <span id="last-played-note" class="font-mono text-amber-400 font-semibold text-xs">Clique em qualquer tecla para ouvir</span>
+            </div>
+
+            <!-- Piano Renderizado (Scroll horizontal em telas pequenas) -->
+            <div class="overflow-x-auto pb-2">
+                <div class="piano-wrapper">
+                    <div class="piano-felt"></div>
+                    <div id="piano-container" class="piano-keys">
+                        <!-- As 3 oitavas (C3 a B5 - 36 teclas) serão geradas via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dica de uso QWERTY -->
+            <div class="mt-2 flex items-center justify-between text-[11px] text-slate-500">
+                <span><i class="fa-solid fa-hand-pointer mr-1 text-slate-400"></i> Dica: Observe o padrão de <strong>2 teclas pretas</strong> (o Dó fica sempre à esquerda delas) e <strong>3 teclas pretas</strong> (o Fá fica à esquerda delas).</span>
+                <span class="hidden sm:inline">Atalho PC: fileiras <strong>Z-M</strong> e <strong>Q-U</strong></span>
+            </div>
+        </section>
+
+        <!-- ÁREA DINÂMICA DOS MÓDULOS -->
+        <section id="module-content" class="fade-in">
+            <!-- O conteúdo do módulo ativo será injetado aqui via JavaScript -->
+        </section>
+
+    </main>
+
+    <!-- RODAPÉ -->
+    <footer class="border-t border-studio-800/80 bg-studio-950 py-5 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <button onclick="returnToHero()" class="font-semibold text-slate-300 hover:text-amber-400 transition">Piano Decifrado</button>
+                <span>•</span>
+                <span>Teoria Musical Visual & Intuitiva para Iniciantes</span>
+            </div>
+            <div>
+                Dúvida em algum termo? Abra o <button onclick="toggleGlossary(true)" class="text-amber-400 hover:underline font-semibold">Glossário do Iniciante</button>
+            </div>
+        </div>
+    </footer>
+
+    </div> <!-- Fim de #main-app-shell -->
+
+    <!-- LÓGICA DA APLICAÇÃO E MOTOR DE ÁUDIO -->
+    <script>
+        /**
+         * =========================================================================
+         * 0. CONTROLE DA TELA INICIAL (LANDING HERO) E TRANSIÇÕES
+         * =========================================================================
+         */
+        function playHeroPreviewChord() {
+            const notes = [60, 64, 67]; // C4, E4, G4
+            const eq = document.getElementById('hero-eq');
+            if (eq) {
+                eq.classList.remove('hidden');
+                eq.classList.add('flex');
+            }
+            notes.forEach((midi, idx) => {
+                setTimeout(() => {
+                    playMidiNote(midi, 1.5, 0.75);
+                }, idx * 45);
+            });
+            setTimeout(() => {
+                if (eq) {
+                    eq.classList.add('hidden');
+                    eq.classList.remove('flex');
+                }
+            }, 1400);
+        }
+
+        function enterApp(initialTab = 'chords') {
+            initAudio(); // Inicializa o contexto de áudio na interação do usuário
+            const hero = document.getElementById('landing-hero');
+            const appShell = document.getElementById('main-app-shell');
+
+            hero.classList.add('hero-transition-out');
+            setTimeout(() => {
+                hero.classList.add('hidden');
+                hero.classList.remove('hero-transition-out');
+                appShell.classList.remove('hidden');
+                appShell.classList.add('flex', 'app-transition-in');
+                switchTab(initialTab);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 350);
+        }
+
+        function returnToHero() {
+            stopAllScheduledPlayback();
+            const hero = document.getElementById('landing-hero');
+            const appShell = document.getElementById('main-app-shell');
+
+            appShell.classList.add('hidden');
+            appShell.classList.remove('flex', 'app-transition-in');
+            hero.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /**
+         * =========================================================================
+         * 1. CONSTANTES, GLOSSÁRIO DIDÁTICO E DICIONÁRIOS MUSICAIS
+         * =========================================================================
+         */
+        const NOTES_DISPLAY = [
+            { index: 0, label: 'C', full: 'Dó', alt: 'C' },
+            { index: 1, label: 'C#', full: 'Dó#', alt: 'Db' },
+            { index: 2, label: 'D', full: 'Ré', alt: 'D' },
+            { index: 3, label: 'D#', full: 'Ré#', alt: 'Eb' },
+            { index: 4, label: 'E', full: 'Mi', alt: 'E' },
+            { index: 5, label: 'F', full: 'Fá', alt: 'F' },
+            { index: 6, label: 'F#', full: 'Fá#', alt: 'Gb' },
+            { index: 7, label: 'G', full: 'Sol', alt: 'G' },
+            { index: 8, label: 'G#', full: 'Sol#', alt: 'Ab' },
+            { index: 9, label: 'A', full: 'Lá', alt: 'A' },
+            { index: 10, label: 'A#', full: 'Lá#', alt: 'Bb' },
+            { index: 11, label: 'B', full: 'Si', alt: 'B' }
+        ];
+
+        const INTERVAL_NAMES = {
+            0: 'T',
+            1: '2m',
+            2: '2M',
+            3: '3m',
+            4: '3M',
+            5: '4J',
+            6: '4#/5b',
+            7: '5J',
+            8: '5#/6m',
+            9: '6M',
+            10: '7m',
+            11: '7M',
+            12: '8J',
+            14: '9M'
+        };
+
+        // Glossário Completo para Iniciantes (com demonstrações práticas no piano)
+        const GLOSSARY_DB = [
+            {
+                id: 'tonica',
+                term: 'Tônica (T)',
+                category: 'Notas & Teclado',
+                short: 'É a nota principal que dá nome à escala ou ao acorde. É a "casa" musical onde a música repousa.',
+                detail: 'Se você está tocando o acorde de Dó Maior (C) ou a escala de Dó Maior, a Tônica é a nota Dó (C). No nosso piano virtual, ela aparece sempre destacada em DOURADO.',
+                demoLabel: 'Ouvir Dó Central (Tônica)',
+                demoFn: () => { highlightDemoNotes([60], [60]); playMidiNote(60, 1.5, 0.8); }
+            },
+            {
+                id: 'semitom',
+                term: 'Semitom (ST)',
+                category: 'Notas & Teclado',
+                short: 'É a menor distância possível entre duas teclas vizinhas no piano (seja branca para preta ou branca para branca).',
+                detail: 'Por exemplo: de Dó (C) para Dó# (C#) temos 1 semitom. Entre Mi (E) e Fá (F) não há tecla preta no meio, então a distância entre elas já é de 1 semitom!',
+                demoLabel: 'Ouvir 1 Semitom (C → C#)',
+                demoFn: () => { playDemoSequence([60, 61], [60]); }
+            },
+            {
+                id: 'tom',
+                term: 'Tom (T)',
+                category: 'Notas & Teclado',
+                short: 'É a soma de 2 semitons. Ou seja, você pula uma tecla (branca ou preta) no meio.',
+                detail: 'De Dó (C) para Ré (D) temos 1 Tom inteiro, pois pulamos a tecla preta Dó# (C#) que está entre elas.',
+                demoLabel: 'Ouvir 1 Tom (C → D)',
+                demoFn: () => { playDemoSequence([60, 62], [60]); }
+            },
+            {
+                id: 'oitava',
+                term: 'Oitava',
+                category: 'Notas & Teclado',
+                short: 'É a distância entre uma nota e a próxima nota com o mesmo nome, mais aguda ou mais grave.',
+                detail: 'Entre o Dó Central (C4) e o próximo Dó acima (C5) existem 12 teclas (ou 8 notas da escala maior). Elas vibram em harmonia perfeita!',
+                demoLabel: 'Ouvir Oitava (C4 e C5)',
+                demoFn: () => { highlightDemoNotes([60, 72], [60]); playMidiNote(60, 1.4, 0.7); setTimeout(() => playMidiNote(72, 1.4, 0.7), 300); }
+            },
+            {
+                id: 'cifra',
+                term: 'Cifra (C, D, E, F, G, A, B)',
+                category: 'Notas & Teclado',
+                short: 'É um sistema universal que usa letras do alfabeto para representar o nome das notas e dos acordes.',
+                detail: 'A = Lá | B = Si | C = Dó | D = Ré | E = Mi | F = Fá | G = Sol. Dica: comece pelo A (Lá) e siga a ordem alfabética!',
+                demoLabel: null
+            },
+            {
+                id: 'sustenido_bemol',
+                term: 'Sustenido (#) e Bemol (b)',
+                category: 'Notas & Teclado',
+                short: 'Sustenido (#) sobe a nota meio tom (para a direita). Bemol (b) desce a nota meio tom (para a esquerda).',
+                detail: 'A tecla preta entre Dó (C) e Ré (D) pode ser chamada de Dó Sustenido (C#) ou Ré Bemol (Db). É a mesma tecla, apenas com dois nomes diferentes!',
+                demoLabel: 'Ver Dó# (C#) no Piano',
+                demoFn: () => { highlightDemoNotes([60, 61], [60]); playMidiNote(61, 1.4, 0.8); }
+            },
+            {
+                id: 'escala',
+                term: 'Escala Musical',
+                category: 'Escalas',
+                short: 'É uma sequência ordenada de notas (como uma escada) que combinam entre si e servem de base para criar melodias.',
+                detail: 'A mais famosa é a Escala Maior (Dó, Ré, Mi, Fá, Sol, Lá, Si), que usa apenas as teclas brancas quando começamos no Dó.',
+                demoLabel: 'Ouvir Escala de Dó Maior',
+                demoFn: () => { playDemoSequence([60, 62, 64, 65, 67, 69, 71, 72], [60, 72]); }
+            },
+            {
+                id: 'intervalo',
+                term: 'Intervalo / Grau (2ª, 3ª, 5ª, 7ª)',
+                category: 'Escalas',
+                short: 'É a distância medida entre a nota principal (Tônica) e qualquer outra nota da escala.',
+                detail: 'Se Dó é o 1º grau (Tônica), Ré é a 2ª, Mi é a 3ª, Fá é a 4ª, Sol é a 5ª, Lá é a 6ª e Si é a 7ª.',
+                demoLabel: null
+            },
+            {
+                id: 'modos_gregos',
+                term: 'Modos Gregos',
+                category: 'Escalas',
+                short: 'São 7 escalas diferentes derivadas da escala maior, cada uma com uma "cor" ou clima emocional próprio.',
+                detail: 'Para iniciantes, foque primeiro nas escalas Maior e Menor. Quando quiser explorar sons de Jazz, Cinema ou Rock, experimente os modos Dórico, Lídio e Mixolídio.',
+                demoLabel: null
+            },
+            {
+                id: 'triade',
+                term: 'Tríade (Acorde de 3 notas)',
+                category: 'Acordes',
+                short: 'É o acorde mais básico e essencial da música, formado por 3 notas tocadas juntas: Tônica + 3ª + 5ª.',
+                detail: 'Pense em "toca uma, pula uma, toca uma, pula uma" nas teclas brancas a partir do Dó: você toca Dó (C), pula o Ré, toca Mi (E), pula o Fá, e toca Sol (G)!',
+                demoLabel: 'Ouvir Tríade de Dó Maior',
+                demoFn: () => { highlightDemoNotes([60, 64, 67], [60]); [60, 64, 67].forEach((m, i) => setTimeout(() => playMidiNote(m, 1.5, 0.7), i * 30)); }
+            },
+            {
+                id: 'tetrade',
+                term: 'Tétrade (Acorde com 7ª)',
+                category: 'Acordes',
+                short: 'É uma tríade com uma 4ª nota adicionada (geralmente a 7ª), deixando o acorde mais rico e sofisticado.',
+                detail: 'Muito usada na Bossa Nova, MPB, Jazz e Soul. Por exemplo: C7M (Dó com Sétima Maior) usa as notas Dó, Mi, Sol e Si.',
+                demoLabel: 'Ouvir Tétrade C7M',
+                demoFn: () => { highlightDemoNotes([60, 64, 67, 71], [60]); [60, 64, 67, 71].forEach((m, i) => setTimeout(() => playMidiNote(m, 1.6, 0.7), i * 30)); }
+            },
+            {
+                id: 'inversao',
+                term: 'Inversão de Acorde',
+                category: 'Acordes',
+                short: 'É tocar as mesmas notas de um acorde, mas mudando qual nota fica mais grave (na ponta esquerda).',
+                detail: 'Serve para você trocar de um acorde para outro sem precisar dar grandes saltos com a mão pelo teclado, deixando o som mais suave e conectado.',
+                demoLabel: 'Ouvir C na 1ª Inversão (C/E)',
+                demoFn: () => { highlightDemoNotes([64, 67, 72], [72]); [64, 67, 72].forEach((m, i) => setTimeout(() => playMidiNote(m, 1.5, 0.7), i * 30)); }
+            },
+            {
+                id: 'voicing_drop2',
+                term: 'Voicing & Drop 2',
+                category: 'Acordes',
+                short: 'Voicing é o jeito de distribuir as notas de um acorde entre as mãos. Drop 2 abre o acorde para soar mais amplo.',
+                detail: 'No Drop 2, pegamos a segunda nota mais aguda do acorde e a jogamos uma oitava para baixo. Isso dá um som profissional de piano moderno.',
+                demoLabel: null
+            },
+            {
+                id: 'arpejo',
+                term: 'Arpejo',
+                category: 'Acordes',
+                short: 'Em vez de bater todas as notas do acorde ao mesmo tempo, você toca uma nota de cada vez, em sequência.',
+                detail: 'Cria um efeito fluido, emotivo e bonito, muito usado em introduções de baladas e músicas românticas no piano.',
+                demoLabel: 'Ouvir Arpejo de C',
+                demoFn: () => { playDemoSequence([60, 64, 67, 72, 67, 64, 60], [60, 72]); }
+            },
+            {
+                id: 'campo_harmonico',
+                term: 'Campo Harmônico',
+                category: 'Harmonia',
+                short: 'É a "família" de 7 acordes que combinam naturalmente entre si dentro de uma mesma tonalidade.',
+                detail: 'Quando você sabe o Campo Harmônico de Dó Maior, você descobre na hora quais acordes usar para tirar músicas de ouvido ou compor sem notas erradas!',
+                demoLabel: null
+            },
+            {
+                id: 'graus_funcoes',
+                term: 'Graus (I, IV, V) e Funções',
+                category: 'Harmonia',
+                short: 'São números romanos que indicam a posição de cada acorde no Campo Harmônico e a emoção que ele causa.',
+                detail: 'Grau I (Tônica) = Casa / Repouso. Grau IV (Subdominante) = Passeio / Afastamento. Grau V (Dominante) = Tensão que pede para voltar para casa (Grau I).',
+                demoLabel: null
+            }
+        ];
+
+        // Definição de Escalas (Separadas por nível: essential vs advanced)
+        const SCALES_DB = {
+            major: {
+                name: 'Maior Natural',
+                level: 'essential',
+                category: 'Essenciais (Comece Aqui)',
+                intervals: [0, 2, 4, 5, 7, 9, 11],
+                formula: 'T - T - ST - T - T - T - ST',
+                mood: 'Alegre, brilhante, aberto e otimista.',
+                tip: 'A escala mais importante da música! Em Dó Maior (C), você usa APENAS as teclas brancas (Dó, Ré, Mi, Fá, Sol, Lá, Si).'
+            },
+            minor: {
+                name: 'Menor Natural',
+                level: 'essential',
+                category: 'Essenciais (Comece Aqui)',
+                intervals: [0, 2, 3, 5, 7, 8, 10],
+                formula: 'T - ST - T - T - ST - T - T',
+                mood: 'Melancólico, emotivo, sério ou introspectivo.',
+                tip: 'A segunda escala mais usada no mundo. Em Lá Menor (Am), também usa apenas teclas brancas!'
+            },
+            penta_major: {
+                name: 'Pentatônica Maior',
+                level: 'essential',
+                category: 'Essenciais (Comece Aqui)',
+                intervals: [0, 2, 4, 7, 9],
+                formula: 'T - T - 1½T - T - 1½T',
+                mood: 'Leve, folclórico, positivo e "à prova de erros".',
+                tip: 'Tem apenas 5 notas (Penta = 5). Como tira as notas de tensão, qualquer combinação de teclas soa agradável para improvisar.'
+            },
+            penta_minor: {
+                name: 'Pentatônica Menor',
+                level: 'essential',
+                category: 'Essenciais (Comece Aqui)',
+                intervals: [0, 3, 5, 7, 10],
+                formula: '1½T - T - T - 1½T - T',
+                mood: 'Expressivo, marcante, estilo Pop, Rock e Soul.',
+                tip: 'Excelente para criar seus primeiros solos e melodias com a mão direita enquanto segura acordes na esquerda.'
+            },
+            blues: {
+                name: 'Escala Blues',
+                level: 'advanced',
+                category: 'Avançadas & Modos',
+                intervals: [0, 3, 5, 6, 7, 10],
+                formula: '1½T - T - ST - ST - 1½T - T',
+                mood: 'Autêntico, expressivo e cheio de "swing".',
+                tip: 'É a Pentatônica Menor com uma nota extra de passagem (a Blue Note), que dá o som característico do Blues e Jazz.'
+            },
+            harmonic_minor: {
+                name: 'Menor Harmônica',
+                level: 'advanced',
+                category: 'Avançadas & Modos',
+                intervals: [0, 2, 3, 5, 7, 8, 11],
+                formula: 'T - ST - T - T - ST - 1½T - ST',
+                mood: 'Dramático, clássico e levemente exótico.',
+                tip: 'Eleva o 7º grau da escala menor para criar um final mais conclusivo e dramático.'
+            },
+            melodic_minor: {
+                name: 'Menor Melódica',
+                level: 'advanced',
+                category: 'Avançadas & Modos',
+                intervals: [0, 2, 3, 5, 7, 9, 11],
+                formula: 'T - ST - T - T - T - T - ST',
+                mood: 'Sofisticado, moderno e jazzístico.',
+                tip: 'Muito usada no Jazz e MPB! É quase igual à escala Maior, mudando apenas a 3ª nota para menor.'
+            },
+            dorian: {
+                name: 'Modo Dórico',
+                level: 'advanced',
+                category: 'Avançadas & Modos',
+                intervals: [0, 2, 3, 5, 7, 9, 10],
+                formula: 'T - ST - T - T - T - ST - T',
+                mood: 'Menor, porém groovy, elegante e esperançoso.',
+                tip: 'Muito usado no Funk, Soul e Jazz Modal.'
+            },
+            phrygian: {
+                name: 'Modo Frígio',
+                level: 'advanced',
+                category: 'Avançadas & Modos',
+                intervals: [0, 1, 3, 5, 7, 8, 10],
+                formula: 'ST - T - T - T - ST - T - T',
+                mood: 'Espanhol, flamenco, misterioso e tenso.',
+                tip: 'O salto de apenas meio tom logo na segunda nota cria instantaneamente um clima árabe ou flamenco.'
+            },
+            lydian: {
+                name: 'Modo Lídio',
+                level: 'advanced',
+                category: 'Avançadas & Modos',
+                intervals: [0, 2, 4, 6, 7, 9, 11],
+                formula: 'T - T - T - ST - T - T - ST',
+                mood: 'Sonhador, espacial e cinematográfico.',
+                tip: 'Muito usado em trilhas sonoras de filmes de fantasia e ficção científica.'
+            },
+            mixolydian: {
+                name: 'Modo Mixolídio',
+                level: 'advanced',
+                category: 'Avançadas & Modos',
+                intervals: [0, 2, 4, 5, 7, 9, 10],
+                formula: 'T - T - ST - T - T - ST - T',
+                mood: 'Festivo, nordestino (Baião) e Rock Clássico.',
+                tip: 'É a escala maior com a 7ª abaixada. Perfeita para baião, forró e rock anos 70.'
+            },
+            locrian: {
+                name: 'Modo Lócrio',
+                level: 'advanced',
+                category: 'Avançadas & Modos',
+                intervals: [0, 1, 3, 5, 6, 8, 10],
+                formula: 'ST - T - T - ST - T - T - T',
+                mood: 'Sombrio, instável e cheio de suspense.',
+                tip: 'O modo mais tenso da música ocidental.'
+            }
+        };
+
+        // Definição de Acordes (Separados por nível: essential vs advanced)
+        const CHORDS_DB = {
+            maj: {
+                name: 'Maior (Tríade)',
+                level: 'essential',
+                symbol: '',
+                intervals: [0, 4, 7],
+                mood: 'Som alegre, brilhante, firme e estável.',
+                desc: 'Formado por Tônica + 3ª Maior + 5ª Justa. É o primeiro acorde que todo pianista aprende.'
+            },
+            min: {
+                name: 'Menor (Tríade)',
+                level: 'essential',
+                symbol: 'm',
+                intervals: [0, 3, 7],
+                mood: 'Som melancólico, emotivo ou introspectivo.',
+                desc: 'Muda apenas a nota do meio (3ª) meio tom para a esquerda em relação ao acorde Maior. Veja como o clima muda na hora!'
+            },
+            sus2: {
+                name: 'Suspenso 2 (sus2)',
+                level: 'essential',
+                symbol: 'sus2',
+                intervals: [0, 2, 7],
+                mood: 'Som aberto, moderno, leve e flutuante.',
+                desc: 'Troca a nota do meio (3ª) pela 2ª nota da escala. Muito usado em músicas Pop e Worship.'
+            },
+            sus4: {
+                name: 'Suspenso 4 (sus4)',
+                level: 'essential',
+                symbol: 'sus4',
+                intervals: [0, 5, 7],
+                mood: 'Som de expectativa que pede para resolver.',
+                desc: 'Troca a nota do meio (3ª) pela 4ª nota. Experimente tocar Csus4 e logo depois C!'
+            },
+            maj7: {
+                name: 'Sétima Maior (7M)',
+                level: 'advanced',
+                symbol: '7M',
+                intervals: [0, 4, 7, 11],
+                mood: 'Sofisticado, doce, estilo Bossa Nova e Lo-fi.',
+                desc: 'Adiciona a 7ª Maior ao acorde Maior. Traz uma riqueza harmônica imediata.'
+            },
+            m7: {
+                name: 'Menor com 7ª (m7)',
+                level: 'advanced',
+                symbol: 'm7',
+                intervals: [0, 3, 7, 10],
+                mood: 'Suave, aveludado e urbano (R&B / Soul).',
+                desc: 'Deixa o acorde menor mais macio e menos triste.'
+            },
+            dom7: {
+                name: 'Dominante (7)',
+                level: 'advanced',
+                symbol: '7',
+                intervals: [0, 4, 7, 10],
+                mood: 'Tenso, energético, prepara o retorno para casa.',
+                desc: 'Muito usado no Blues e para preparar a chegada no acorde principal.'
+            },
+            dim: {
+                name: 'Diminuto (dim)',
+                level: 'advanced',
+                symbol: 'dim',
+                intervals: [0, 3, 6],
+                mood: 'Suspense de filme, tensão dramática.',
+                desc: 'Usado como acorde de passagem entre dois acordes vizinhos.'
+            },
+            aug: {
+                name: 'Aumentado (aug)',
+                level: 'advanced',
+                symbol: 'aug',
+                intervals: [0, 4, 8],
+                mood: 'Misterioso, onírico e surpreendente.',
+                desc: 'Eleva a 5ª nota em meio tom.'
+            },
+            m7b5: {
+                name: 'Meio-Diminuto',
+                level: 'advanced',
+                symbol: 'm7(b5)',
+                intervals: [0, 3, 6, 10],
+                mood: 'Dramático e sofisticado (MPB / Jazz).',
+                desc: 'Muito comum em progressões menores na música brasileira.'
+            },
+            add9: {
+                name: 'Maior com 9ª (add9)',
+                level: 'advanced',
+                symbol: 'add9',
+                intervals: [0, 4, 7, 14],
+                mood: 'Emotivo, grandioso e moderno.',
+                desc: 'Adiciona a 9ª nota (2ª oitava acima) para dar brilho extra.'
+            }
+        };
+
+        // Progressões Famosas
+        const PROGRESSIONS_DB = [
+            {
+                id: 'pop',
+                name: 'Os 4 Acordes Mágicos (I - V - vi - IV)',
+                style: 'Centenas de Músicas Pop',
+                degrees: [0, 4, 5, 3],
+                mode: 'major',
+                desc: 'Em Dó, são os acordes C - G - Am - F. Base de músicas como "Let It Be", "Someone Like You" e dezenas de hits!'
+            },
+            {
+                id: 'fifties',
+                name: 'Balada Clássica (I - vi - IV - V)',
+                style: 'Romântico / Anos 50',
+                degrees: [0, 5, 3, 4],
+                mode: 'major',
+                desc: 'Sequência suave e emocionante (C - Am - F - G), ótima para praticar a troca lenta de acordes.'
+            },
+            {
+                id: 'jazz',
+                name: 'Cadência Bossa & Jazz (ii7 - V7 - I7M)',
+                style: 'MPB / Jazz',
+                degrees: [1, 4, 0],
+                mode: 'major',
+                forceTetrads: true,
+                desc: 'O movimento mais elegante da música brasileira e do Jazz (Dm7 - G7 - C7M).'
+            },
+            {
+                id: 'andalusian',
+                name: 'Descida Dramática (i - VII - VI - V7)',
+                style: 'Intenso / Flamenco',
+                degrees: [0, 6, 5, 4],
+                mode: 'minor',
+                dominantFifth: true,
+                desc: 'Desce em degraus no tom menor criando um clima épico e envolvente.'
+            }
+        ];
+
+        // Mapeamento Teclado QWERTY para Notas
+        const QWERTY_MAP = {
+            'z': 48, 's': 49, 'x': 50, 'd': 51, 'c': 52, 'v': 53, 'g': 54, 'b': 55, 'h': 56, 'n': 57, 'j': 58, 'm': 59,
+            'q': 60, '2': 61, 'w': 62, '3': 63, 'e': 64, 'r': 65, '5': 66, 't': 67, '6': 68, 'y': 69, '7': 70, 'u': 71,
+            'i': 72, '9': 73, 'o': 74, '0': 75, 'p': 76
+        };
+        const MIDI_TO_QWERTY = Object.fromEntries(Object.entries(QWERTY_MAP).map(([k, v]) => [v, k.toUpperCase()]));
+
+        /**
+         * =========================================================================
+         * 2. ESTADO GLOBAL DA APLICAÇÃO
+         * =========================================================================
+         */
+        const state = {
+            root: 0, // 0 = C
+            activeTab: 'start', // Começa na trilha guiada "Comece Aqui"
+            labelMode: 'both', // 'both' (Dó/C) | 'cifra' | 'intervals'
+            showMiddleC: true,
+            showQwertyHints: false,
+            volume: 0.65,
+            isMuted: false,
+
+            // Trilha Guiada (Comece Aqui)
+            onboardingStep: 1,
+
+            // Glossário
+            glossaryOpen: false,
+            glossaryCategory: 'Todos',
+
+            // Módulo 1: Escalas
+            scaleType: 'major',
+            showAdvancedScales: false,
+
+            // Módulo 2: Acordes
+            chordType: 'maj',
+            chordInversion: 0,
+            chordVoicing: 'closed',
+            showAdvancedChords: false,
+
+            // Módulo 3: Campo Harmônico
+            harmonyMode: 'major',
+            harmonyType: 'triads',
+            selectedHarmonyDegree: 0,
+
+            // Módulo 4: Quiz Interativo
+            quizMode: 'note', // Começa no modo mais fácil (Identificar Notas)
+            quizTargetName: '',
+            quizTargetNotes: [],
+            quizUserNotes: new Set(),
+            quizScore: 0,
+            quizStreak: 0,
+            quizSolved: false,
+
+            activeTimeouts: [],
+            highlightedNotes: new Map()
+        };
+
+        /**
+         * =========================================================================
+         * 3. MOTOR DE ÁUDIO (WEB AUDIO API)
+         * =========================================================================
+         */
+        let audioCtx = null;
+        let masterGain = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContextClass();
+                masterGain = audioCtx.createGain();
+                masterGain.gain.value = state.isMuted ? 0 : state.volume;
+                masterGain.connect(audioCtx.destination);
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function midiToFreq(midi) {
+            return 440 * Math.pow(2, (midi - 69) / 12);
+        }
+
+        function playMidiNote(midi, duration = 1.4, velocity = 0.7) {
+            initAudio();
+            const now = audioCtx.currentTime;
+            const freq = midiToFreq(midi);
+
+            const osc1 = audioCtx.createOscillator();
+            osc1.type = 'triangle';
+            osc1.frequency.setValueAtTime(freq, now);
+
+            const osc2 = audioCtx.createOscillator();
+            osc2.type = 'sine';
+            osc2.frequency.setValueAtTime(freq * 2, now);
+
+            const osc3 = audioCtx.createOscillator();
+            osc3.type = 'sine';
+            osc3.frequency.setValueAtTime(freq, now);
+
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(freq * 5, now);
+            filter.frequency.exponentialRampToValueAtTime(freq * 1.4, now + 0.45);
+
+            const osc2Gain = audioCtx.createGain();
+            osc2Gain.gain.setValueAtTime(0.22, now);
+            osc2Gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+
+            const osc3Gain = audioCtx.createGain();
+            osc3Gain.gain.setValueAtTime(0.45, now);
+
+            const noteGain = audioCtx.createGain();
+            const peak = 0.35 * velocity;
+            noteGain.gain.setValueAtTime(0.0001, now);
+            noteGain.gain.linearRampToValueAtTime(peak, now + 0.015);
+            noteGain.gain.exponentialRampToValueAtTime(peak * 0.45, now + 0.35);
+            noteGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+            osc1.connect(filter);
+            osc2.connect(osc2Gain);
+            osc2Gain.connect(filter);
+            osc3.connect(osc3Gain);
+            osc3Gain.connect(filter);
+
+            filter.connect(noteGain);
+            noteGain.connect(masterGain);
+
+            osc1.start(now);
+            osc2.start(now);
+            osc3.start(now);
+
+            osc1.stop(now + duration + 0.05);
+            osc2.stop(now + duration + 0.05);
+            osc3.stop(now + duration + 0.05);
+
+            triggerKeyVisualPress(midi, Math.min(duration * 600, 450));
+            
+            const noteObj = NOTES_DISPLAY[midi % 12];
+            const octave = Math.floor(midi / 12) - 1;
+            const lastEl = document.getElementById('last-played-note');
+            if (lastEl) {
+                lastEl.textContent = `Você tocou: ${noteObj.full} (${noteObj.label}${octave})`;
+            }
+        }
+
+        function updateVolume(val) {
+            state.volume = parseFloat(val);
+            state.isMuted = state.volume === 0;
+            if (masterGain && audioCtx) {
+                masterGain.gain.setValueAtTime(state.volume, audioCtx.currentTime);
+            }
+            updateVolumeIcon();
+        }
+
+        function toggleMute() {
+            state.isMuted = !state.isMuted;
+            const slider = document.getElementById('volume-slider');
+            if (state.isMuted) {
+                if (masterGain && audioCtx) masterGain.gain.setValueAtTime(0, audioCtx.currentTime);
+                if (slider) slider.value = 0;
+            } else {
+                const restore = state.volume > 0 ? state.volume : 0.65;
+                state.volume = restore;
+                if (masterGain && audioCtx) masterGain.gain.setValueAtTime(restore, audioCtx.currentTime);
+                if (slider) slider.value = restore;
+            }
+            updateVolumeIcon();
+        }
+
+        function updateVolumeIcon() {
+            const icon = document.getElementById('volume-icon');
+            if (!icon) return;
+            if (state.isMuted || state.volume === 0) {
+                icon.className = 'fa-solid fa-volume-xmark text-slate-500 text-xs cursor-pointer';
+            } else if (state.volume < 0.4) {
+                icon.className = 'fa-solid fa-volume-low text-amber-400 text-xs cursor-pointer';
+            } else {
+                icon.className = 'fa-solid fa-volume-high text-amber-400 text-xs cursor-pointer';
+            }
+        }
+
+        function stopAllScheduledPlayback() {
+            state.activeTimeouts.forEach(id => clearTimeout(id));
+            state.activeTimeouts = [];
+        }
+
+        // Helpers para demonstrações do Glossário e Passo a Passo
+        function highlightDemoNotes(midis, roots = []) {
+            state.highlightedNotes.clear();
+            midis.forEach(m => {
+                state.highlightedNotes.set(m, {
+                    isRoot: roots.includes(m),
+                    intervalLabel: roots.includes(m) ? 'T' : ''
+                });
+            });
+            updatePianoVisuals();
+        }
+
+        function playDemoSequence(midis, roots = [], stepMs = 340) {
+            stopAllScheduledPlayback();
+            highlightDemoNotes(midis, roots);
+            midis.forEach((m, idx) => {
+                const tId = setTimeout(() => {
+                    playMidiNote(m, 0.75, 0.75);
+                }, idx * stepMs);
+                state.activeTimeouts.push(tId);
+            });
+        }
+
+        /**
+         * =========================================================================
+         * 4. RENDERIZAÇÃO E INTERAÇÃO DO TECLADO DE PIANO (C3 a B5 - 36 TECLAS)
+         * =========================================================================
+         */
+        const START_MIDI = 48; // C3
+        const END_MIDI = 83;   // B5
+
+        function isBlackKey(midi) {
+            return [1, 3, 6, 8, 10].includes(midi % 12);
+        }
+
+        function buildPianoKeyboard() {
+            const container = document.getElementById('piano-container');
+            container.innerHTML = '';
+
+            let whiteKeyCount = 0;
+            for (let m = START_MIDI; m <= END_MIDI; m++) {
+                if (!isBlackKey(m)) whiteKeyCount++;
+            }
+
+            const whiteKeyWidthPct = 100 / whiteKeyCount;
+            const blackKeyWidthPct = whiteKeyWidthPct * 0.62;
+            let currentWhiteIndex = 0;
+
+            for (let midi = START_MIDI; midi <= END_MIDI; midi++) {
+                const black = isBlackKey(midi);
+                const keyEl = document.createElement('div');
+                keyEl.dataset.midi = midi;
+                keyEl.id = `key-${midi}`;
+
+                if (!black) {
+                    keyEl.className = 'key-white';
+                    currentWhiteIndex++;
+                } else {
+                    keyEl.className = 'key-black';
+                    const leftPct = (currentWhiteIndex * whiteKeyWidthPct) - (blackKeyWidthPct / 2);
+                    keyEl.style.left = `${leftPct}%`;
+                    keyEl.style.width = `${blackKeyWidthPct}%`;
+                }
+
+                // Badge especial para o Dó Central (MIDI 60 = C4)
+                if (midi === 60) {
+                    const mcBadge = document.createElement('span');
+                    mcBadge.id = 'middle-c-indicator';
+                    mcBadge.className = 'middle-c-badge';
+                    mcBadge.textContent = 'DÓ C4';
+                    keyEl.appendChild(mcBadge);
+                }
+
+                // Dica de tecla QWERTY no topo da tecla
+                const qwertyHint = document.createElement('span');
+                qwertyHint.className = `qwerty-hint text-[9px] font-mono px-1 rounded mb-auto mt-6 pointer-events-none ${black ? 'text-white bg-neutral-800' : 'text-neutral-600 bg-neutral-200'} ${state.showQwertyHints ? '' : 'hidden'}`;
+                qwertyHint.textContent = MIDI_TO_QWERTY[midi] || '';
+                if (MIDI_TO_QWERTY[midi]) {
+                    keyEl.appendChild(qwertyHint);
+                }
+
+                // Label principal na base da tecla
+                const labelContainer = document.createElement('div');
+                labelContainer.className = 'key-label-box flex flex-col items-center pointer-events-none leading-tight';
+                keyEl.appendChild(labelContainer);
+
+                const handlePress = (e) => {
+                    e.preventDefault();
+                    onPianoKeyPress(midi);
+                };
+
+                keyEl.addEventListener('mousedown', handlePress);
+                keyEl.addEventListener('touchstart', handlePress, { passive: false });
+
+                container.appendChild(keyEl);
+            }
+
+            updatePianoVisuals();
+        }
+
+        function triggerKeyVisualPress(midi, durationMs = 250) {
+            const keyEl = document.getElementById(`key-${midi}`);
+            if (!keyEl) return;
+            keyEl.classList.add('playing');
+            setTimeout(() => {
+                keyEl.classList.remove('playing');
+            }, durationMs);
+        }
+
+        function onPianoKeyPress(midi) {
+            playMidiNote(midi, 1.3, 0.75);
+            if (state.activeTab === 'quiz' && !state.quizSolved) {
+                handleQuizKeyInput(midi);
+            }
+        }
+
+        function updatePianoVisuals() {
+            // Atualiza visibilidade do indicador de Dó Central
+            const mcBadge = document.getElementById('middle-c-indicator');
+            if (mcBadge) {
+                mcBadge.style.display = state.showMiddleC ? 'block' : 'none';
+            }
+
+            // Atualiza visibilidade das dicas QWERTY
+            document.querySelectorAll('.qwerty-hint').forEach(el => {
+                el.classList.toggle('hidden', !state.showQwertyHints);
+            });
+
+            for (let midi = START_MIDI; midi <= END_MIDI; midi++) {
+                const keyEl = document.getElementById(`key-${midi}`);
+                if (!keyEl) continue;
+
+                const black = isBlackKey(midi);
+                const noteClass = midi % 12;
+                const noteInfo = NOTES_DISPLAY[noteClass];
+                const highlight = state.highlightedNotes.get(midi);
+
+                keyEl.classList.remove('active-note', 'active-root', 'quiz-correct', 'quiz-wrong');
+
+                if (highlight) {
+                    if (highlight.quizStatus === 'correct') {
+                        keyEl.classList.add('quiz-correct');
+                    } else if (highlight.quizStatus === 'wrong') {
+                        keyEl.classList.add('quiz-wrong');
+                    } else if (highlight.isRoot) {
+                        keyEl.classList.add('active-root');
+                    } else {
+                        keyEl.classList.add('active-note');
+                    }
+                }
+
+                const labelBox = keyEl.querySelector('.key-label-box');
+                const isHighlightedRoot = highlight && highlight.isRoot;
+                const mainColor = isHighlightedRoot
+                    ? (black ? 'text-black' : 'text-white')
+                    : (highlight
+                        ? (black ? 'text-white' : 'text-black')
+                        : (black ? 'text-neutral-300' : 'text-neutral-800'));
+                const subColor = isHighlightedRoot
+                    ? (black ? 'text-neutral-700' : 'text-neutral-300')
+                    : (highlight
+                        ? (black ? 'text-neutral-200' : 'text-neutral-700')
+                        : (black ? 'text-neutral-500' : 'text-neutral-400'));
+
+                if (state.labelMode === 'both') {
+                    if (black) {
+                        labelBox.innerHTML = `<span class="text-[9px] font-bold ${mainColor}">${noteInfo.label}</span>`;
+                    } else {
+                        labelBox.innerHTML = `
+                            <span class="text-[11px] font-extrabold ${mainColor}">${noteInfo.full}</span>
+                            <span class="text-[10px] font-mono font-bold ${subColor}">${noteInfo.label}</span>
+                        `;
+                    }
+                } else if (state.labelMode === 'cifra') {
+                    labelBox.innerHTML = `<span class="text-[11px] font-extrabold ${mainColor}">${noteInfo.label}</span>`;
+                } else if (state.labelMode === 'intervals') {
+                    let intText = '';
+                    if (highlight && highlight.intervalLabel) {
+                        intText = highlight.intervalLabel;
+                    } else {
+                        const diff = (noteClass - state.root + 12) % 12;
+                        intText = INTERVAL_NAMES[diff] || '';
+                    }
+                    labelBox.innerHTML = `<span class="text-[11px] font-extrabold ${mainColor}">${intText}</span>`;
+                }
+            }
+        }
+
+        function toggleMiddleC() {
+            state.showMiddleC = !state.showMiddleC;
+            const btn = document.getElementById('btn-middle-c');
+            if (btn) {
+                btn.className = state.showMiddleC
+                    ? 'px-2.5 py-1.5 rounded-lg bg-white text-black border border-white text-xs font-bold transition flex items-center gap-1.5'
+                    : 'px-2.5 py-1.5 rounded-lg bg-black text-neutral-400 border border-neutral-800 text-xs font-semibold transition flex items-center gap-1.5';
+            }
+            updatePianoVisuals();
+        }
+
+        function toggleQwertyHints() {
+            state.showQwertyHints = !state.showQwertyHints;
+            const btn = document.getElementById('btn-qwerty-hints');
+            if (btn) {
+                btn.className = state.showQwertyHints
+                    ? 'hidden md:flex px-2.5 py-1.5 rounded-lg bg-white text-black border border-white text-xs font-bold transition items-center gap-1.5'
+                    : 'hidden md:flex px-2.5 py-1.5 rounded-lg bg-black hover:bg-neutral-900 text-neutral-300 border border-neutral-800 text-xs font-semibold transition items-center gap-1.5';
+            }
+            updatePianoVisuals();
+        }
+
+        function toggleQwertyHints() {
+            state.showQwertyHints = !state.showQwertyHints;
+            const btn = document.getElementById('btn-qwerty-hints');
+            if (btn) {
+                btn.className = state.showQwertyHints
+                    ? 'hidden md:flex px-2.5 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-xs font-semibold transition items-center gap-1.5'
+                    : 'hidden md:flex px-2.5 py-1.5 rounded-lg bg-studio-950 hover:bg-studio-800 text-slate-300 border border-studio-800 text-xs font-semibold transition items-center gap-1.5';
+            }
+            updatePianoVisuals();
+        }
+
+        function clearPiano() {
+            stopAllScheduledPlayback();
+            state.highlightedNotes.clear();
+            if (state.activeTab === 'quiz') {
+                state.quizUserNotes.clear();
+            }
+            updatePianoVisuals();
+            showToast('Teclado limpo', 'info');
+        }
+
+        /**
+         * =========================================================================
+         * 5. TOOLTIPS CONTEXTUAIS E GLOSSÁRIO DO INICIANTE
+         * =========================================================================
+         */
+        function showTooltip(event, termId) {
+            const entry = GLOSSARY_DB.find(item => item.id === termId);
+            if (!entry) return;
+
+            const tooltip = document.getElementById('global-tooltip');
+            document.getElementById('tooltip-title').textContent = entry.term;
+            document.getElementById('tooltip-body').textContent = entry.short;
+
+            tooltip.classList.remove('opacity-0');
+            tooltip.classList.add('opacity-100');
+
+            // Posicionamento inteligente dentro da tela
+            const rect = event.currentTarget.getBoundingClientRect();
+            let top = rect.bottom + 8;
+            let left = rect.left;
+
+            if (left + 320 > window.innerWidth) {
+                left = window.innerWidth - 335;
+            }
+            if (left < 12) left = 12;
+            if (top + 130 > window.innerHeight) {
+                top = rect.top - 120;
+            }
+
+            tooltip.style.top = `${top}px`;
+            tooltip.style.left = `${left}px`;
+        }
+
+        function hideTooltip() {
+            const tooltip = document.getElementById('global-tooltip');
+            if (tooltip) {
+                tooltip.classList.remove('opacity-100');
+                tooltip.classList.add('opacity-0');
+            }
+        }
+
+        // Helper para gerar HTML de termo com tooltip e clique para abrir no glossário
+        function termBadge(termId, labelText) {
+            return `<span onclick="showGlossaryTerm('${termId}')" onmouseenter="showTooltip(event, '${termId}')" onmouseleave="hideTooltip()" class="glossary-term-trigger font-semibold" title="Clique para ver detalhes no glossário">${labelText} <i class="fa-regular fa-circle-question text-amber-400 text-[11px]"></i></span>`;
+        }
+
+        function toggleGlossary(open) {
+            state.glossaryOpen = open;
+            const drawer = document.getElementById('glossary-drawer');
+            const backdrop = document.getElementById('glossary-backdrop');
+
+            if (open) {
+                backdrop.classList.remove('hidden');
+                requestAnimationFrame(() => {
+                    drawer.classList.remove('translate-x-full');
+                });
+                renderGlossaryCategories();
+                renderGlossaryList();
+            } else {
+                drawer.classList.add('translate-x-full');
+                setTimeout(() => {
+                    backdrop.classList.add('hidden');
+                }, 280);
+            }
+        }
+
+        function showGlossaryTerm(termId) {
+            hideTooltip();
+            state.glossaryCategory = 'Todos';
+            const searchInput = document.getElementById('glossary-search');
+            const entry = GLOSSARY_DB.find(t => t.id === termId);
+            if (searchInput && entry) {
+                searchInput.value = entry.term.split(' ')[0];
+            }
+            toggleGlossary(true);
+        }
+
+        function renderGlossaryCategories() {
+            const cats = ['Todos', 'Notas & Teclado', 'Escalas', 'Acordes', 'Harmonia'];
+            const container = document.getElementById('glossary-categories');
+            container.innerHTML = cats.map(c => `
+                <button onclick="state.glossaryCategory='${c}'; document.getElementById('glossary-search').value=''; renderGlossaryCategories(); renderGlossaryList();"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition ${
+                        state.glossaryCategory === c
+                        ? 'bg-white text-black'
+                        : 'bg-black text-neutral-400 hover:text-white border border-neutral-800'
+                    }">
+                    ${c}
+                </button>
+            `).join('');
+        }
+
+        function renderGlossaryList() {
+            const query = (document.getElementById('glossary-search')?.value || '').toLowerCase().trim();
+            const container = document.getElementById('glossary-list');
+
+            const filtered = GLOSSARY_DB.filter(item => {
+                const matchCat = state.glossaryCategory === 'Todos' || item.category === state.glossaryCategory;
+                const matchQuery = !query || item.term.toLowerCase().includes(query) || item.short.toLowerCase().includes(query) || item.detail.toLowerCase().includes(query);
+                return matchCat && matchQuery;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="text-center py-8 text-xs text-neutral-500">Nenhum termo encontrado para "${query}".</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map((item) => `
+                <div class="p-4 rounded-xl bg-black border border-neutral-800 hover:border-neutral-600 transition">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <h4 class="text-sm font-extrabold text-white">${item.term}</h4>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-neutral-900 text-neutral-400 border border-neutral-800">${item.category}</span>
+                    </div>
+                    <p class="text-xs font-semibold text-neutral-200 leading-relaxed">${item.short}</p>
+                    <p class="text-xs text-neutral-400 leading-relaxed mt-1.5">${item.detail}</p>
+                    ${item.demoLabel ? `
+                        <button onclick="triggerGlossaryDemo('${item.id}')" class="mt-3 px-3 py-1.5 rounded-lg bg-white hover:bg-neutral-200 text-black text-xs font-bold transition inline-flex items-center gap-1.5">
+                            <i class="fa-solid fa-play text-[10px]"></i> ${item.demoLabel}
+                        </button>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function triggerGlossaryDemo(termId) {
+            const item = GLOSSARY_DB.find(t => t.id === termId);
+            if (item && item.demoFn) {
+                item.demoFn();
+                if (window.innerWidth < 640) {
+                    toggleGlossary(false);
+                }
+            }
+        }
+
+        /**
+         * =========================================================================
+         * 6. CONTROLES GLOBAIS (TÔNICA, ABAS, RÓTULOS)
+         * =========================================================================
+         */
+        function renderGlobalRootSelector() {
+            const container = document.getElementById('global-root-selector');
+            container.innerHTML = '';
+
+            NOTES_DISPLAY.forEach(note => {
+                const btn = document.createElement('button');
+                const isSelected = state.root === note.index;
+                btn.className = `px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                    isSelected 
+                    ? 'bg-white text-black shadow-sm scale-105' 
+                    : 'text-neutral-400 hover:bg-neutral-900 hover:text-white'
+                }`;
+                btn.textContent = note.label;
+                btn.title = `${note.full} (${note.label})`;
+                btn.onclick = () => {
+                    state.root = note.index;
+                    renderGlobalRootSelector();
+                    refreshCurrentModule();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function setLabelMode(mode) {
+            state.labelMode = mode;
+            document.querySelectorAll('.lbl-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-black', 'font-bold');
+                btn.classList.add('text-neutral-400', 'font-medium');
+            });
+            const activeBtn = document.getElementById(`lbl-${mode}`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-white', 'text-black', 'font-bold');
+                activeBtn.classList.remove('text-neutral-400', 'font-medium');
+            }
+            updatePianoVisuals();
+        }
+
+        function switchTab(tabName) {
+            stopAllScheduledPlayback();
+            state.activeTab = tabName;
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-black', 'shadow-md', 'shadow-white/10');
+                btn.classList.add('text-neutral-400', 'hover:bg-neutral-900', 'hover:text-white');
+            });
+            const activeTabBtn = document.getElementById(`tab-${tabName}`);
+            if (activeTabBtn) {
+                activeTabBtn.classList.add('bg-white', 'text-black', 'shadow-md', 'shadow-white/10');
+                activeTabBtn.classList.remove('text-neutral-400', 'hover:bg-neutral-900', 'hover:text-white');
+            }
+
+            refreshCurrentModule();
+        }
+
+        function refreshCurrentModule() {
+            stopAllScheduledPlayback();
+            const container = document.getElementById('module-content');
+            container.classList.remove('fade-in');
+            void container.offsetWidth;
+            container.classList.add('fade-in');
+
+            if (state.activeTab === 'start') {
+                renderStartModule();
+            } else if (state.activeTab === 'scales') {
+                renderScalesModule();
+            } else if (state.activeTab === 'chords') {
+                renderChordsModule();
+            } else if (state.activeTab === 'harmony') {
+                renderHarmonyModule();
+            } else if (state.activeTab === 'quiz') {
+                renderQuizModule();
+            }
+        }
+
+        /**
+         * =========================================================================
+         * 7. MÓDULO 0: COMECE AQUI (TRILHA GUIADA PASSO A PASSO PARA INICIANTES)
+         * =========================================================================
+         */
+        function activateOnboardingStep(stepNum, autoPlay = true) {
+            state.onboardingStep = stepNum;
+            stopAllScheduledPlayback();
+
+            if (stepNum === 1) {
+                // Passo 1: Achando o Dó Central (C4) e o grupo de 2 teclas pretas
+                state.showMiddleC = true;
+                updatePianoVisuals();
+                highlightDemoNotes([60, 61, 63], [60]);
+                if (autoPlay) {
+                    playMidiNote(60, 1.6, 0.85);
+                }
+            } else if (stepNum === 2) {
+                // Passo 2: Tons e Semitons (C -> C# = Semitom | C -> D = Tom)
+                highlightDemoNotes([60, 61, 62], [60]);
+                if (autoPlay) {
+                    playDemoSequence([60, 61, 60, 62], [60], 450);
+                }
+            } else if (stepNum === 3) {
+                // Passo 3: Primeira Escala (Dó Maior - só teclas brancas)
+                const cMajorMidis = [60, 62, 64, 65, 67, 69, 71, 72];
+                highlightDemoNotes(cMajorMidis, [60, 72]);
+                if (autoPlay) {
+                    playDemoSequence(cMajorMidis, [60, 72], 320);
+                }
+            } else if (stepNum === 4) {
+                // Passo 4: Os 4 Acordes Mágicos (C - G - Am - F)
+                const progressions = [
+                    { name: 'C (Dó Maior)', midis: [60, 64, 67], root: 60 },
+                    { name: 'G (Sol Maior)', midis: [55, 59, 62], root: 55 },
+                    { name: 'Am (Lá Menor)', midis: [57, 60, 64], root: 57 },
+                    { name: 'F (Fá Maior)', midis: [53, 57, 60], root: 53 }
+                ];
+                highlightDemoNotes(progressions[0].midis, [progressions[0].root]);
+                if (autoPlay) {
+                    progressions.forEach((ch, stepIdx) => {
+                        const tId = setTimeout(() => {
+                            highlightDemoNotes(ch.midis, [ch.root]);
+                            ch.midis.forEach((m, i) => setTimeout(() => playMidiNote(m, 1.1, 0.7), i * 20));
+                            showToast(`Tocando: ${ch.name}`, 'info');
+                        }, stepIdx * 1150);
+                        state.activeTimeouts.push(tId);
+                    });
+                }
+            }
+
+            renderStartModule(false);
+        }
+
+        function renderStartModule(triggerStep = true) {
+            if (triggerStep) {
+                activateOnboardingStep(state.onboardingStep, false);
+                return;
+            }
+
+            const steps = [
+                {
+                    num: 1,
+                    title: '1. O Mapa do Teclado (Dó Central)',
+                    subtitle: 'Como nunca se perder nas teclas',
+                    desc: 'Olhe para as teclas pretas acima: elas formam grupos repetidos de <strong>2 pretas</strong> e <strong>3 pretas</strong>. A tecla branca logo à esquerda do grupo de 2 pretas é sempre o <strong>Dó (C)</strong>! Destacamos o <strong>Dó Central (C4)</strong> em dourado para você.',
+                    actionLabel: 'Ouvir Dó Central (C4)',
+                    extraTip: 'As 7 notas naturais (Dó, Ré, Mi, Fá, Sol, Lá, Si) ficam todas nas teclas brancas, em sequência.'
+                },
+                {
+                    num: 2,
+                    title: '2. Tons e Semitons',
+                    subtitle: 'A régua de distância da música',
+                    desc: `Um ${termBadge('semitom', 'Semitom')} é o menor passo possível: ir de uma tecla para a vizinha colada (ex: de <strong>Dó</strong> para a tecla preta <strong>Dó#</strong>). Um ${termBadge('tom', 'Tom')} são 2 passos (ex: de <strong>Dó</strong> para <strong>Ré</strong>, pulando a tecla preta do meio).`,
+                    actionLabel: 'Ouvir Semitom vs. Tom',
+                    extraTip: 'Repare que entre Mi (E) e Fá (F) não existe tecla preta no meio — a distância entre elas já é de 1 Semitom!'
+                },
+                {
+                    num: 3,
+                    title: '3. Sua Primeira Escala (Dó Maior)',
+                    subtitle: '7 notas que combinam perfeitamente',
+                    desc: `Uma ${termBadge('escala', 'Escala')} é como uma escada de notas. Começando no Dó Central (C4) e subindo apenas pelas <strong>teclas brancas</strong> até o próximo Dó, você toca a Escala de Dó Maior!`,
+                    actionLabel: 'Tocar Escala de Dó Maior',
+                    extraTip: 'Tente tocar essas mesmas 8 teclas iluminadas usando o mouse ou as teclas Q, W, E, R, T, Y, U, I do computador.'
+                },
+                {
+                    num: 4,
+                    title: '4. Seus Primeiros 4 Acordes',
+                    subtitle: 'Toque centenas de músicas famosas',
+                    desc: `Um ${termBadge('triade', 'Acorde (Tríade)')} são 3 notas tocadas juntas. Com apenas 4 acordes — <strong>C (Dó)</strong>, <strong>G (Sol)</strong>, <strong>Am (Lá menor)</strong> e <strong>F (Fá)</strong> — você já consegue acompanhar centenas de sucessos do Pop e Rock!`,
+                    actionLabel: 'Ouvir Sequência (C - G - Am - F)',
+                    extraTip: 'Quando estiver pronto, avance para a aba "1. Escalas" ou "2. Acordes" no topo para explorar livremente!'
+                }
+            ];
+
+            const current = steps.find(s => s.num === state.onboardingStep) || steps[0];
+
+            document.getElementById('module-content').innerHTML = `
+                <div class="bg-neutral-950 border border-neutral-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-800 pb-4 mb-5">
+                        <div>
+                            <span class="text-xs font-mono uppercase tracking-wider text-neutral-400 font-bold">Trilha Guiada para Iniciantes</span>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">Do Zero à Primeira Música em 4 Passos</h2>
+                        </div>
+                        <button onclick="toggleGlossary(true)" class="px-3.5 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-xs font-semibold text-neutral-200 transition flex items-center gap-2">
+                            <i class="fa-solid fa-book-open text-white"></i> Abrir Glossário Completo
+                        </button>
+                    </div>
+
+                    <!-- Seletor dos 4 Passos -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+                        ${steps.map(s => {
+                            const active = s.num === state.onboardingStep;
+                            return `
+                                <button onclick="activateOnboardingStep(${s.num}, true)"
+                                    class="p-4 rounded-xl text-left border transition-all ${
+                                        active
+                                        ? 'bg-white text-black border-white shadow-lg shadow-white/10'
+                                        : 'bg-black text-neutral-300 border-neutral-800 hover:border-neutral-600'
+                                    }">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <span class="text-[10px] font-mono uppercase font-bold ${active ? 'text-neutral-600' : 'text-neutral-500'}">Passo 0${s.num}</span>
+                                        ${active ? '<i class="fa-solid fa-volume-high text-black text-xs"></i>' : ''}
+                                    </div>
+                                    <div class="text-sm font-extrabold ${active ? 'text-black' : 'text-white'}">${s.title.replace(/^\d+\.\s/, '')}</div>
+                                    <div class="text-[11px] ${active ? 'text-neutral-700' : 'text-neutral-400'} mt-0.5">${s.subtitle}</div>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <!-- Conteúdo Explicativo do Passo Selecionado -->
+                    <div class="bg-black border border-neutral-800 rounded-2xl p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+                        <div class="space-y-3 max-w-3xl">
+                            <h3 class="text-lg font-extrabold text-white">${current.title}</h3>
+                            <p class="text-sm text-neutral-300 leading-relaxed">${current.desc}</p>
+                            <div class="flex items-start gap-2 text-xs text-neutral-200 bg-neutral-900 border border-neutral-800 px-3.5 py-2.5 rounded-xl">
+                                <i class="fa-solid fa-lightbulb mt-0.5 shrink-0 text-white"></i>
+                                <span>${current.extraTip}</span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0 w-full lg:w-auto">
+                            <button onclick="activateOnboardingStep(${current.num}, true)" class="px-5 py-3 rounded-xl bg-white hover:bg-neutral-200 text-black font-extrabold text-xs shadow-lg shadow-white/10 transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-play"></i> ${current.actionLabel}
+                            </button>
+                            ${current.num < 4 ? `
+                                <button onclick="activateOnboardingStep(${current.num + 1}, true)" class="px-5 py-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white font-semibold text-xs border border-neutral-700 transition flex items-center justify-center gap-2">
+                                    <span>Próximo Passo</span> <i class="fa-solid fa-arrow-right text-neutral-400"></i>
+                                </button>
+                            ` : `
+                                <button onclick="switchTab('chords')" class="px-5 py-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-xs border border-neutral-700 transition flex items-center justify-center gap-2">
+                                    <span>Explorar Acordes</span> <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * =========================================================================
+         * 8. MÓDULO 1: EXPLORADOR DE ESCALAS
+         * =========================================================================
+         */
+        function getScaleMidiNotes(root, scaleKey, startOctaveMidi = 60) {
+            const scale = SCALES_DB[scaleKey];
+            const baseRootMidi = startOctaveMidi + root;
+            return scale.intervals.map(interval => baseRootMidi + interval);
+        }
+
+        function highlightScaleOnPiano() {
+            state.highlightedNotes.clear();
+            const scale = SCALES_DB[state.scaleType];
+            const scaleClasses = scale.intervals.map(i => (state.root + i) % 12);
+
+            for (let midi = START_MIDI; midi <= END_MIDI; midi++) {
+                const noteClass = midi % 12;
+                const idx = scaleClasses.indexOf(noteClass);
+                if (idx !== -1) {
+                    const intervalSemitones = scale.intervals[idx];
+                    state.highlightedNotes.set(midi, {
+                        isRoot: noteClass === state.root,
+                        intervalLabel: INTERVAL_NAMES[intervalSemitones]
+                    });
+                }
+            }
+            updatePianoVisuals();
+        }
+
+        function playScaleSequence(descending = false) {
+            stopAllScheduledPlayback();
+            highlightScaleOnPiano();
+
+            const baseNotes = getScaleMidiNotes(state.root, state.scaleType, 60);
+            const fullNotes = [...baseNotes, baseNotes[0] + 12];
+            const sequence = descending ? [...fullNotes, ...fullNotes.slice(0, -1).reverse()] : fullNotes;
+
+            sequence.forEach((midi, index) => {
+                const tId = setTimeout(() => {
+                    playMidiNote(midi, 0.65, 0.75);
+                }, index * 290);
+                state.activeTimeouts.push(tId);
+            });
+        }
+
+        function renderScalesModule() {
+            highlightScaleOnPiano();
+            const scale = SCALES_DB[state.scaleType];
+            const rootObj = NOTES_DISPLAY[state.root];
+
+            const notesHtml = scale.intervals.map((interval, idx) => {
+                const noteClass = (state.root + interval) % 12;
+                const nObj = NOTES_DISPLAY[noteClass];
+                const isRoot = idx === 0;
+                return `
+                    <div class="flex flex-col items-center p-2.5 rounded-xl border ${isRoot ? 'bg-white text-black border-white' : 'bg-black border-neutral-800 text-white'} min-w-[64px]">
+                        <span class="text-[10px] font-mono ${isRoot ? 'text-neutral-700 font-bold' : 'text-neutral-400'}">${INTERVAL_NAMES[interval]}</span>
+                        <span class="text-base font-extrabold ${isRoot ? 'text-black' : 'text-white'} mt-0.5">${nObj.full}</span>
+                        <span class="text-[11px] font-mono ${isRoot ? 'text-neutral-600' : 'text-neutral-500'}">${nObj.label}</span>
+                    </div>
+                `;
+            }).join('');
+
+            const essentialScales = Object.entries(SCALES_DB).filter(([_, v]) => v.level === 'essential');
+            const advancedScales = Object.entries(SCALES_DB).filter(([_, v]) => v.level === 'advanced');
+
+            document.getElementById('module-content').innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Coluna Esquerda: Seleção Simplificada (Essenciais vs Avançadas) -->
+                    <div class="lg:col-span-5 bg-neutral-950 border border-neutral-800 rounded-2xl p-5 flex flex-col gap-4">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <h3 class="text-xs font-extrabold text-white uppercase tracking-wider flex items-center gap-1.5">
+                                    <i class="fa-solid fa-star"></i> Escalas Essenciais (Iniciante)
+                                </h3>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                ${essentialScales.map(([key, item]) => `
+                                    <button onclick="state.scaleType='${key}'; renderScalesModule(); playScaleSequence(false);"
+                                        class="p-3 rounded-xl text-left transition-all border ${
+                                            state.scaleType === key
+                                            ? 'bg-white text-black border-white shadow-sm'
+                                            : 'bg-black text-neutral-300 border-neutral-800 hover:border-neutral-600'
+                                        }">
+                                        <div class="text-xs font-extrabold ${state.scaleType === key ? 'text-black' : 'text-white'}">${item.name}</div>
+                                        <div class="text-[10px] ${state.scaleType === key ? 'text-neutral-700' : 'text-neutral-400'} mt-0.5 line-clamp-1">${item.mood}</div>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Acordeão para Escalas Avançadas / Modos Gregos -->
+                        <div class="border-t border-neutral-800 pt-3">
+                            <button onclick="state.showAdvancedScales = !state.showAdvancedScales; renderScalesModule();"
+                                class="w-full flex items-center justify-between text-xs font-bold text-neutral-300 hover:text-white py-1.5 transition">
+                                <span>Escalas Avançadas & ${termBadge('modos_gregos', 'Modos Gregos')}</span>
+                                <i class="fa-solid ${state.showAdvancedScales ? 'fa-chevron-up' : 'fa-chevron-down'} text-neutral-500"></i>
+                            </button>
+
+                            ${state.showAdvancedScales ? `
+                                <div class="flex flex-wrap gap-1.5 mt-2.5 fade-in">
+                                    ${advancedScales.map(([key, item]) => `
+                                        <button onclick="state.scaleType='${key}'; renderScalesModule();"
+                                            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
+                                                state.scaleType === key
+                                                ? 'bg-white text-black border-white'
+                                                : 'bg-black text-neutral-300 border-neutral-800 hover:border-neutral-600'
+                                            }">
+                                            ${item.name}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            ` : `
+                                <p class="text-[11px] text-neutral-500 mt-1">Clique acima para expandir escalas Blues, Menor Harmônica e Modos Gregos.</p>
+                            `}
+                        </div>
+                    </div>
+
+                    <!-- Coluna Direita: Detalhes, Emoção e Áudio -->
+                    <div class="lg:col-span-7 bg-neutral-950 border border-neutral-800 rounded-2xl p-5 flex flex-col justify-between gap-5">
+                        <div>
+                            <div class="flex flex-wrap items-start justify-between gap-4 border-b border-neutral-800 pb-4">
+                                <div>
+                                    <span class="text-xs font-mono text-neutral-400 uppercase tracking-wider">${scale.category}</span>
+                                    <h2 class="text-2xl font-extrabold text-white mt-0.5">
+                                        Escala de ${rootObj.full} (${rootObj.label}) <span class="text-neutral-300 underline decoration-neutral-600">${scale.name}</span>
+                                    </h2>
+                                    <p class="text-xs text-neutral-300 font-medium mt-1">
+                                        <i class="fa-solid fa-masks-theater mr-1 text-white"></i> Clima sonoro: <strong>${scale.mood}</strong>
+                                    </p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button onclick="playScaleSequence(false)" class="px-4 py-2.5 rounded-xl bg-white hover:bg-neutral-200 text-black font-extrabold text-xs shadow-lg shadow-white/10 transition flex items-center gap-2">
+                                        <i class="fa-solid fa-play"></i> Ouvir Escala
+                                    </button>
+                                    <button onclick="playScaleSequence(true)" class="px-3.5 py-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-neutral-200 font-semibold text-xs border border-neutral-700 transition flex items-center gap-2">
+                                        <i class="fa-solid fa-arrows-up-down text-white"></i> Subir e Descer
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Fórmula de Tons e Semitons -->
+                            <div class="mt-4 flex flex-wrap items-center gap-2.5 text-xs">
+                                <span class="text-neutral-400 font-medium">Passo a passo (${termBadge('tom', 'T = Tom')}, ${termBadge('semitom', 'ST = Semitom')}):</span>
+                                <span class="px-3 py-1 rounded-lg bg-black border border-neutral-800 font-mono text-xs text-white font-semibold">
+                                    ${scale.formula}
+                                </span>
+                            </div>
+
+                            <!-- Notas da Escala -->
+                            <div class="mt-5">
+                                <span class="text-xs text-neutral-400 font-medium block mb-2.5">Notas e ${termBadge('intervalo', 'Graus')} desta Escala:</span>
+                                <div class="flex flex-wrap gap-2">
+                                    ${notesHtml}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dica Didática -->
+                        <div class="bg-black border border-neutral-800 rounded-xl p-4 flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-white text-black flex items-center justify-center shrink-0 mt-0.5">
+                                <i class="fa-solid fa-lightbulb"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-bold text-white uppercase tracking-wider">Como usar na prática</h4>
+                                <p class="text-xs text-neutral-300 leading-relaxed mt-1">${scale.tip}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * =========================================================================
+         * 9. MÓDULO 2: DICIONÁRIO & FORMAÇÃO DE ACORDES (SIMPLIFICADO + AVANÇADO)
+         * =========================================================================
+         */
+        function computeChordMidiNotes(root, chordKey, inversion = 0, voicing = 'closed') {
+            const chord = CHORDS_DB[chordKey];
+            const baseRootMidi = 60 + root;
+
+            let notes = chord.intervals.map(interval => ({
+                midi: baseRootMidi + interval,
+                interval: interval,
+                noteClass: (root + interval) % 12
+            }));
+
+            const maxInv = notes.length - 1;
+            const safeInv = Math.min(inversion, maxInv);
+            for (let i = 0; i < safeInv; i++) {
+                notes[i].midi += 12;
+            }
+            notes.sort((a, b) => a.midi - b.midi);
+
+            if (voicing === 'drop2' && notes.length >= 3) {
+                const secondFromTopIdx = notes.length - 2;
+                notes[secondFromTopIdx].midi -= 12;
+                notes.sort((a, b) => a.midi - b.midi);
+            }
+
+            while (notes[notes.length - 1].midi > END_MIDI) {
+                notes.forEach(n => n.midi -= 12);
+            }
+            while (notes[0].midi < START_MIDI) {
+                notes.forEach(n => n.midi += 12);
+            }
+
+            return notes;
+        }
+
+        function highlightChordOnPiano() {
+            state.highlightedNotes.clear();
+            const chordNotes = computeChordMidiNotes(state.root, state.chordType, state.chordInversion, state.chordVoicing);
+
+            chordNotes.forEach(item => {
+                state.highlightedNotes.set(item.midi, {
+                    isRoot: item.noteClass === state.root,
+                    intervalLabel: INTERVAL_NAMES[item.interval] || ''
+                });
+            });
+            updatePianoVisuals();
+        }
+
+        function playCurrentChord(arpeggio = false) {
+            stopAllScheduledPlayback();
+            highlightChordOnPiano();
+            const chordNotes = computeChordMidiNotes(state.root, state.chordType, state.chordInversion, state.chordVoicing);
+
+            if (!arpeggio) {
+                chordNotes.forEach((n, idx) => {
+                    const tId = setTimeout(() => {
+                        playMidiNote(n.midi, 1.8, 0.7);
+                    }, idx * 18);
+                    state.activeTimeouts.push(tId);
+                });
+            } else {
+                const seq = [...chordNotes, ...chordNotes.slice(0, -1).reverse()];
+                seq.forEach((n, idx) => {
+                    const tId = setTimeout(() => {
+                        playMidiNote(n.midi, 0.9, 0.75);
+                    }, idx * 240);
+                    state.activeTimeouts.push(tId);
+                });
+            }
+        }
+
+        function renderChordsModule() {
+            highlightChordOnPiano();
+            const chord = CHORDS_DB[state.chordType];
+            const rootObj = NOTES_DISPLAY[state.root];
+            const chordNotes = computeChordMidiNotes(state.root, state.chordType, state.chordInversion, state.chordVoicing);
+            const maxInversions = chord.intervals.length - 1;
+
+            if (state.chordInversion > maxInversions) {
+                state.chordInversion = 0;
+            }
+
+            const inversionLabels = ['Fundamental (Padrão)', '1ª Inversão', '2ª Inversão', '3ª Inversão'];
+
+            const notesCardsHtml = chordNotes.map((n, idx) => {
+                const nObj = NOTES_DISPLAY[n.noteClass];
+                const isRoot = n.noteClass === state.root;
+                const isBass = idx === 0;
+                return `
+                    <div class="flex flex-col items-center p-3 rounded-xl border ${isRoot ? 'bg-white text-black border-white' : 'bg-black border-neutral-800 text-white'} min-w-[78px] relative">
+                        ${isBass ? '<span class="absolute -top-2 px-1.5 py-0.2 rounded bg-neutral-700 text-white border border-neutral-500 text-[9px] font-extrabold uppercase">Mais Grave</span>' : ''}
+                        <span class="text-[11px] font-mono ${isRoot ? 'text-neutral-700 font-bold' : 'text-neutral-400'}">${INTERVAL_NAMES[n.interval]}</span>
+                        <span class="text-base font-extrabold ${isRoot ? 'text-black' : 'text-white'} mt-0.5">${nObj.full}</span>
+                        <span class="text-xs font-mono ${isRoot ? 'text-neutral-600' : 'text-neutral-500'}">${nObj.label}</span>
+                    </div>
+                `;
+            }).join('');
+
+            const bassNoteLabel = NOTES_DISPLAY[chordNotes[0].noteClass].label;
+            const fullChordSymbol = `${rootObj.label}${chord.symbol}${state.chordInversion > 0 ? '/' + bassNoteLabel : ''}`;
+
+            const essentialChords = Object.entries(CHORDS_DB).filter(([_, v]) => v.level === 'essential');
+            const advancedChords = Object.entries(CHORDS_DB).filter(([_, v]) => v.level === 'advanced');
+
+            document.getElementById('module-content').innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Coluna Esquerda: Acordes Essenciais vs Avançados -->
+                    <div class="lg:col-span-5 bg-neutral-950 border border-neutral-800 rounded-2xl p-5 flex flex-col gap-4">
+                        <div>
+                            <h3 class="text-xs font-extrabold text-white uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
+                                <i class="fa-solid fa-star"></i> Acordes Essenciais (${termBadge('triade', 'Tríades')})
+                            </h3>
+                            <div class="grid grid-cols-2 gap-2">
+                                ${essentialChords.map(([key, val]) => `
+                                    <button onclick="state.chordType='${key}'; state.chordInversion=0; renderChordsModule(); playCurrentChord(false);"
+                                        class="p-3 rounded-xl text-left transition-all border ${
+                                            state.chordType === key
+                                            ? 'bg-white border-white text-black shadow-sm'
+                                            : 'bg-black border-neutral-800 text-neutral-300 hover:border-neutral-600'
+                                        }">
+                                        <div class="text-base font-extrabold ${state.chordType === key ? 'text-black' : 'text-white'}">
+                                            ${rootObj.label}${val.symbol}
+                                        </div>
+                                        <div class="text-[11px] ${state.chordType === key ? 'text-neutral-700' : 'text-neutral-400'} truncate">${val.name}</div>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Acordes Avançados (Tétrades / 7ª) -->
+                        <div class="border-t border-neutral-800 pt-3">
+                            <button onclick="state.showAdvancedChords = !state.showAdvancedChords; renderChordsModule();"
+                                class="w-full flex items-center justify-between text-xs font-bold text-neutral-300 hover:text-white py-1.5 transition">
+                                <span>Acordes Sofisticados (${termBadge('tetrade', 'Tétrades / 7ª')})</span>
+                                <i class="fa-solid ${state.showAdvancedChords ? 'fa-chevron-up' : 'fa-chevron-down'} text-neutral-500"></i>
+                            </button>
+
+                            ${state.showAdvancedChords ? `
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-2.5 fade-in">
+                                    ${advancedChords.map(([key, val]) => `
+                                        <button onclick="state.chordType='${key}'; state.chordInversion=0; renderChordsModule(); playCurrentChord(false);"
+                                            class="p-2.5 rounded-xl text-left transition-all border ${
+                                                state.chordType === key
+                                                ? 'bg-white border-white text-black'
+                                                : 'bg-black border-neutral-800 text-neutral-300 hover:border-neutral-600'
+                                            }">
+                                            <div class="text-sm font-extrabold ${state.chordType === key ? 'text-black' : 'text-white'}">
+                                                ${rootObj.label}${val.symbol}
+                                            </div>
+                                            <div class="text-[10px] ${state.chordType === key ? 'text-neutral-700' : 'text-neutral-400'} truncate">${val.name}</div>
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            ` : `
+                                <p class="text-[11px] text-neutral-500 mt-1">Clique acima para ver acordes com 7ª, 9ª, Diminutos e Aumentados.</p>
+                            `}
+                        </div>
+                    </div>
+
+                    <!-- Coluna Direita: Detalhes, Clima Emocional e Opções -->
+                    <div class="lg:col-span-7 bg-neutral-950 border border-neutral-800 rounded-2xl p-5 flex flex-col justify-between gap-5">
+                        <div>
+                            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-neutral-800 pb-4">
+                                <div>
+                                    <span class="text-xs font-mono text-neutral-400 uppercase tracking-wider">${chord.name}</span>
+                                    <h2 class="text-3xl font-extrabold text-white mt-0.5 tracking-tight">
+                                        ${fullChordSymbol} <span class="text-base font-normal text-neutral-400">(${rootObj.full} ${chord.name})</span>
+                                    </h2>
+                                    <p class="text-xs text-neutral-300 font-medium mt-1">
+                                        <i class="fa-solid fa-masks-theater mr-1 text-white"></i> Sensação: <strong>${chord.mood}</strong>
+                                    </p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button onclick="playCurrentChord(false)" class="px-4 py-2.5 rounded-xl bg-white hover:bg-neutral-200 text-black font-extrabold text-xs shadow-lg shadow-white/10 transition flex items-center gap-2">
+                                        <i class="fa-solid fa-volume-high"></i> Tocar Junto
+                                    </button>
+                                    <button onclick="playCurrentChord(true)" class="px-3.5 py-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-neutral-200 font-semibold text-xs border border-neutral-700 transition flex items-center gap-2">
+                                        <i class="fa-solid fa-water text-white"></i> ${termBadge('arpejo', 'Arpejar')}
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Teclas para pressionar -->
+                            <div class="mt-4">
+                                <span class="text-xs text-neutral-400 font-medium block mb-2.5">Aperte estas teclas juntas no piano (da esquerda para a direita):</span>
+                                <div class="flex flex-wrap gap-2.5 pt-1">
+                                    ${notesCardsHtml}
+                                </div>
+                            </div>
+
+                            <!-- Controles de Inversão e Voicing -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5 pt-4 border-t border-neutral-800">
+                                <div>
+                                    <label class="text-[11px] font-bold uppercase tracking-wider text-neutral-400 block mb-1.5">
+                                        ${termBadge('inversao', 'Inversão de Acorde')} (Opcional):
+                                    </label>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        ${[0, 1, 2, 3].map(inv => {
+                                            const disabled = inv > maxInversions;
+                                            return `
+                                                <button ${disabled ? 'disabled' : ''} onclick="state.chordInversion=${inv}; renderChordsModule(); playCurrentChord(false);"
+                                                    class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition ${
+                                                        disabled ? 'opacity-30 cursor-not-allowed bg-black border-neutral-900 text-neutral-600' :
+                                                        state.chordInversion === inv
+                                                        ? 'bg-white text-black border-white font-bold'
+                                                        : 'bg-black text-neutral-300 border-neutral-800 hover:border-neutral-600'
+                                                    }">
+                                                    ${inversionLabels[inv]}
+                                                </button>
+                                            `;
+                                        }).join('')}
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="text-[11px] font-bold uppercase tracking-wider text-neutral-400 block mb-1.5">
+                                        ${termBadge('voicing_drop2', 'Abertura (Voicing)')}:
+                                    </label>
+                                    <div class="flex gap-1.5">
+                                        <button onclick="state.chordVoicing='closed'; renderChordsModule(); playCurrentChord(false);"
+                                            class="flex-1 px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
+                                                state.chordVoicing === 'closed'
+                                                ? 'bg-white text-black border-white font-bold'
+                                                : 'bg-black text-neutral-300 border-neutral-800 hover:border-neutral-600'
+                                            }">
+                                            Fechado (Padrão)
+                                        </button>
+                                        <button onclick="state.chordVoicing='drop2'; renderChordsModule(); playCurrentChord(false);"
+                                            class="flex-1 px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
+                                                state.chordVoicing === 'drop2'
+                                                ? 'bg-white text-black border-white font-bold'
+                                                : 'bg-black text-neutral-300 border-neutral-800 hover:border-neutral-600'
+                                            }">
+                                            Aberto (Drop 2)
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Explicação Simples -->
+                        <div class="bg-black border border-neutral-800 rounded-xl p-4 flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-white text-black flex items-center justify-center shrink-0 mt-0.5">
+                                <i class="fa-solid fa-hands"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-bold text-white uppercase tracking-wider">Dica para os Dedos</h4>
+                                <p class="text-xs text-neutral-300 leading-relaxed mt-1">${chord.desc} Na mão direita, experimente tocar usando os dedos <strong>1 (Polegar)</strong>, <strong>3 (Médio)</strong> e <strong>5 (Mínimo)</strong>.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * =========================================================================
+         * 10. MÓDULO 3: CAMPO HARMÔNICO & PROGRESSÕES
+         * =========================================================================
+         */
+        function getHarmonicField(root, mode = 'major', type = 'triads') {
+            const majorSpecs = [
+                { romanTriad: 'I', romanTetrad: 'I7M', interval: 0, triad: 'maj', tetrad: 'maj7', func: 'Casa (Tônica)', color: 'emerald' },
+                { romanTriad: 'ii', romanTetrad: 'ii7', interval: 2, triad: 'min', tetrad: 'm7', func: 'Preparação', color: 'cyan' },
+                { romanTriad: 'iii', romanTetrad: 'iii7', interval: 4, triad: 'min', tetrad: 'm7', func: 'Repouso Suave', color: 'emerald' },
+                { romanTriad: 'IV', romanTetrad: 'IV7M', interval: 5, triad: 'maj', tetrad: 'maj7', func: 'Passeio (Subdom.)', color: 'cyan' },
+                { romanTriad: 'V', romanTetrad: 'V7', interval: 7, triad: 'maj', tetrad: 'dom7', func: 'Tensão (Dominante)', color: 'amber' },
+                { romanTriad: 'vi', romanTetrad: 'vi7', interval: 9, triad: 'min', tetrad: 'm7', func: 'Relativo Menor', color: 'emerald' },
+                { romanTriad: 'vii°', romanTetrad: 'viiø', interval: 11, triad: 'dim', tetrad: 'm7b5', func: 'Tensão Forte', color: 'amber' }
+            ];
+
+            const minorSpecs = [
+                { romanTriad: 'i', romanTetrad: 'i7', interval: 0, triad: 'min', tetrad: 'm7', func: 'Casa (Tônica)', color: 'emerald' },
+                { romanTriad: 'ii°', romanTetrad: 'iiø', interval: 2, triad: 'dim', tetrad: 'm7b5', func: 'Preparação', color: 'cyan' },
+                { romanTriad: 'III', romanTetrad: 'III7M', interval: 3, triad: 'maj', tetrad: 'maj7', func: 'Relativo Maior', color: 'emerald' },
+                { romanTriad: 'iv', romanTetrad: 'iv7', interval: 5, triad: 'min', tetrad: 'm7', func: 'Passeio (Subdom.)', color: 'cyan' },
+                { romanTriad: 'v', romanTetrad: 'v7', interval: 7, triad: 'min', tetrad: 'm7', func: 'Dominante Suave', color: 'amber' },
+                { romanTriad: 'VI', romanTetrad: 'VI7M', interval: 8, triad: 'maj', tetrad: 'maj7', func: 'Preparação', color: 'cyan' },
+                { romanTriad: 'VII', romanTetrad: 'VII7', interval: 10, triad: 'maj', tetrad: 'dom7', func: 'Tensão', color: 'amber' }
+            ];
+
+            const specs = mode === 'major' ? majorSpecs : minorSpecs;
+
+            return specs.map((spec, idx) => {
+                const chordRoot = (root + spec.interval) % 12;
+                const chordKey = type === 'triads' ? spec.triad : spec.tetrad;
+                const chordObj = CHORDS_DB[chordKey];
+                const noteObj = NOTES_DISPLAY[chordRoot];
+                return {
+                    degreeIndex: idx,
+                    roman: type === 'triads' ? spec.romanTriad : spec.romanTetrad,
+                    chordRoot,
+                    chordKey,
+                    symbol: `${noteObj.label}${chordObj.symbol}`,
+                    func: spec.func,
+                    color: spec.color
+                };
+            });
+        }
+
+        function triggerHarmonicChord(degreeIdx, customChordKey = null) {
+            state.selectedHarmonyDegree = degreeIdx;
+            const field = getHarmonicField(state.root, state.harmonyMode, state.harmonyType);
+            const item = field[degreeIdx];
+            const chordKey = customChordKey || item.chordKey;
+
+            state.highlightedNotes.clear();
+            const chordNotes = computeChordMidiNotes(item.chordRoot, chordKey, 0, 'closed');
+            chordNotes.forEach((n, idx) => {
+                state.highlightedNotes.set(n.midi, {
+                    isRoot: n.noteClass === item.chordRoot,
+                    intervalLabel: INTERVAL_NAMES[n.interval] || ''
+                });
+                setTimeout(() => playMidiNote(n.midi, 1.5, 0.7), idx * 15);
+            });
+            updatePianoVisuals();
+
+            document.querySelectorAll('.harmony-card').forEach((card, i) => {
+                if (i === degreeIdx) {
+                    card.classList.add('ring-2', 'ring-white', 'bg-neutral-900');
+                } else {
+                    card.classList.remove('ring-2', 'ring-white', 'bg-neutral-900');
+                }
+            });
+        }
+
+        function playProgression(progId) {
+            stopAllScheduledPlayback();
+            const prog = PROGRESSIONS_DB.find(p => p.id === progId);
+            if (!prog) return;
+
+            if (state.harmonyMode !== prog.mode) {
+                state.harmonyMode = prog.mode;
+                renderHarmonyModule();
+            }
+
+            const useType = prog.forceTetrads ? 'tetrads' : state.harmonyType;
+            const field = getHarmonicField(state.root, prog.mode, useType);
+
+            prog.degrees.forEach((degIdx, step) => {
+                const tId = setTimeout(() => {
+                    const isDominantOverride = prog.dominantFifth && degIdx === 4;
+                    triggerHarmonicChord(degIdx, isDominantOverride ? 'dom7' : field[degIdx].chordKey);
+                }, step * 1100);
+                state.activeTimeouts.push(tId);
+            });
+        }
+
+        function renderHarmonyModule() {
+            const field = getHarmonicField(state.root, state.harmonyMode, state.harmonyType);
+            const rootObj = NOTES_DISPLAY[state.root];
+
+            const currentItem = field[state.selectedHarmonyDegree] || field[0];
+            state.highlightedNotes.clear();
+            computeChordMidiNotes(currentItem.chordRoot, currentItem.chordKey, 0, 'closed').forEach(n => {
+                state.highlightedNotes.set(n.midi, {
+                    isRoot: n.noteClass === currentItem.chordRoot,
+                    intervalLabel: INTERVAL_NAMES[n.interval] || ''
+                });
+            });
+            updatePianoVisuals();
+
+            const badgeColors = {
+                emerald: 'bg-white text-black border-white font-bold',
+                cyan: 'bg-neutral-800 text-neutral-200 border-neutral-700',
+                amber: 'bg-neutral-900 text-white border-neutral-600'
+            };
+
+            const cardsHtml = field.map((item, idx) => `
+                <button onclick="triggerHarmonicChord(${idx})"
+                    class="harmony-card flex flex-col items-center justify-between p-4 rounded-2xl bg-black border border-neutral-800 hover:border-white/50 transition-all cursor-pointer ${idx === state.selectedHarmonyDegree ? 'ring-2 ring-white bg-neutral-900' : ''}">
+                    <span class="text-xs font-mono font-bold text-neutral-400">${item.roman}</span>
+                    <span class="text-xl sm:text-2xl font-extrabold text-white my-2">${item.symbol}</span>
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${badgeColors[item.color]} text-center">
+                        ${item.func}
+                    </span>
+                </button>
+            `).join('');
+
+            const progressionsHtml = PROGRESSIONS_DB.map(prog => `
+                <div class="p-4 rounded-xl bg-black border border-neutral-800 flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-neutral-900 text-neutral-300 border border-neutral-800">${prog.style}</span>
+                            <button onclick="playProgression('${prog.id}')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-neutral-200 text-black font-extrabold text-xs transition flex items-center gap-1.5 shadow-sm">
+                                <i class="fa-solid fa-play"></i> Ouvir
+                            </button>
+                        </div>
+                        <h4 class="text-sm font-bold text-white mt-2">${prog.name}</h4>
+                        <p class="text-xs text-neutral-400 mt-1 leading-relaxed">${prog.desc}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('module-content').innerHTML = `
+                <div class="flex flex-col gap-6">
+                    <!-- Painel Superior: 7 Graus do Campo Harmônico -->
+                    <div class="bg-neutral-950 border border-neutral-800 rounded-2xl p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+                            <div>
+                                <h2 class="text-xl font-extrabold text-white">
+                                    ${termBadge('campo_harmonico', 'Campo Harmônico')} de <span class="underline decoration-neutral-500">${rootObj.full} (${rootObj.label}) ${state.harmonyMode === 'major' ? 'Maior' : 'Menor'}</span>
+                                </h2>
+                                <p class="text-xs text-neutral-400 mt-1">Esta é a "família" de 7 acordes que combinam perfeitamente nesse tom. Clique em qualquer cartão para ouvir!</p>
+                            </div>
+
+                            <!-- Filtros: Maior/Menor e Tríades/Tétrades -->
+                            <div class="flex flex-wrap items-center gap-2">
+                                <div class="inline-flex rounded-xl bg-black p-1 border border-neutral-800">
+                                    <button onclick="state.harmonyMode='major'; renderHarmonyModule();" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${state.harmonyMode === 'major' ? 'bg-white text-black' : 'text-neutral-400 hover:text-white'}">
+                                        Tom Maior
+                                    </button>
+                                    <button onclick="state.harmonyMode='minor'; renderHarmonyModule();" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${state.harmonyMode === 'minor' ? 'bg-white text-black' : 'text-neutral-400 hover:text-white'}">
+                                        Tom Menor
+                                    </button>
+                                </div>
+
+                                <div class="inline-flex rounded-xl bg-black p-1 border border-neutral-800">
+                                    <button onclick="state.harmonyType='triads'; renderHarmonyModule();" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${state.harmonyType === 'triads' ? 'bg-white text-black' : 'text-neutral-400 hover:text-white'}">
+                                        Simples (3 notas)
+                                    </button>
+                                    <button onclick="state.harmonyType='tetrads'; renderHarmonyModule();" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${state.harmonyType === 'tetrads' ? 'bg-white text-black' : 'text-neutral-400 hover:text-white'}">
+                                        Com 7ª (4 notas)
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Grid dos 7 Acordes -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+                            ${cardsHtml}
+                        </div>
+
+                        <!-- Legenda Didática das Funções Harmônicas -->
+                        <div class="mt-4 pt-3 border-t border-neutral-800 flex flex-wrap items-center gap-4 text-xs text-neutral-400">
+                            <span>${termBadge('graus_funcoes', 'Entenda os Graus')}:</span>
+                            <span><strong class="text-white">Casa (I, iii, vi):</strong> Sensação de repouso e chegada.</span>
+                            <span><strong class="text-neutral-300">Passeio (ii, IV):</strong> Afastamento suave.</span>
+                            <span><strong class="text-neutral-200">Tensão (V, vii°):</strong> Pede para voltar para a Casa (I).</span>
+                        </div>
+                    </div>
+
+                    <!-- Painel Inferior: Progressões Clássicas -->
+                    <div class="bg-neutral-950 border border-neutral-800 rounded-2xl p-5">
+                        <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-forward-step text-white"></i> Sequências Famosas em ${rootObj.full} (${rootObj.label})
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                            ${progressionsHtml}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * =========================================================================
+         * 11. MÓDULO 4: TREINO PRÁTICO / DESAFIO INTERATIVO
+         * =========================================================================
+         */
+        function generateNewQuizQuestion() {
+            state.highlightedNotes.clear();
+            state.quizUserNotes.clear();
+            state.quizSolved = false;
+
+            const randomRoot = Math.floor(Math.random() * 12);
+            const rootObj = NOTES_DISPLAY[randomRoot];
+
+            if (state.quizMode === 'note') {
+                state.quizTargetName = `Ache a nota: ${rootObj.full} (${rootObj.label})`;
+                state.quizTargetNotes = [randomRoot];
+            } else {
+                const chordKeys = ['maj', 'min', 'sus2', 'sus4'];
+                const randomKey = chordKeys[Math.floor(Math.random() * chordKeys.length)];
+                const chord = CHORDS_DB[randomKey];
+                state.quizTargetName = `Monte o acorde: ${rootObj.label}${chord.symbol} (${rootObj.full} ${chord.name})`;
+                state.quizTargetNotes = chord.intervals.map(i => (randomRoot + i) % 12);
+            }
+
+            updatePianoVisuals();
+            renderQuizModule(false);
+        }
+
+        function handleQuizKeyInput(midi) {
+            const noteClass = midi % 12;
+            const isExpected = state.quizTargetNotes.includes(noteClass);
+
+            if (isExpected) {
+                state.quizUserNotes.add(noteClass);
+                state.highlightedNotes.set(midi, { quizStatus: 'correct' });
+            } else {
+                state.highlightedNotes.set(midi, { quizStatus: 'wrong' });
+                state.quizStreak = 0;
+                showToast(`Essa é a nota ${NOTES_DISPLAY[noteClass].full} (${NOTES_DISPLAY[noteClass].label}). Tente outra!`, 'error');
+                setTimeout(() => {
+                    state.highlightedNotes.delete(midi);
+                    updatePianoVisuals();
+                }, 700);
+            }
+
+            updatePianoVisuals();
+
+            const allFound = state.quizTargetNotes.every(n => state.quizUserNotes.has(n));
+            if (allFound && !state.quizSolved) {
+                state.quizSolved = true;
+                state.quizScore += 10;
+                state.quizStreak += 1;
+                showToast('Muito bem! Você acertou +10 pts!', 'success');
+                renderQuizModule(false);
+
+                const tId = setTimeout(() => {
+                    generateNewQuizQuestion();
+                }, 1600);
+                state.activeTimeouts.push(tId);
+            } else {
+                renderQuizModule(false);
+            }
+        }
+
+        function playQuizTargetHint() {
+            stopAllScheduledPlayback();
+            state.quizTargetNotes.forEach((noteClass, idx) => {
+                const midi = 60 + noteClass;
+                const tId = setTimeout(() => {
+                    playMidiNote(midi, 1.2, 0.7);
+                }, idx * 250);
+                state.activeTimeouts.push(tId);
+            });
+        }
+
+        function renderQuizModule(generateFresh = true) {
+            if (generateFresh && !state.quizTargetName) {
+                generateNewQuizQuestion();
+                return;
+            }
+
+            const progressCount = state.quizUserNotes.size;
+            const totalRequired = state.quizTargetNotes.length;
+
+            document.getElementById('module-content').innerHTML = `
+                <div class="bg-neutral-950 border border-neutral-800 rounded-2xl p-6 max-w-4xl mx-auto">
+                    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-neutral-800 pb-4">
+                        <div class="inline-flex rounded-xl bg-black p-1 border border-neutral-800">
+                            <button onclick="state.quizMode='note'; generateNewQuizQuestion();" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${state.quizMode === 'note' ? 'bg-white text-black' : 'text-neutral-400 hover:text-white'}">
+                                Nível 1: Achar Notas
+                            </button>
+                            <button onclick="state.quizMode='chord'; generateNewQuizQuestion();" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${state.quizMode === 'chord' ? 'bg-white text-black' : 'text-neutral-400 hover:text-white'}">
+                                Nível 2: Montar Acordes
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-4">
+                            <div class="px-3.5 py-1.5 rounded-xl bg-black border border-neutral-800 text-xs">
+                                <span class="text-neutral-400">Pontos:</span>
+                                <span class="font-extrabold text-white ml-1 text-sm">${state.quizScore}</span>
+                            </div>
+                            <div class="px-3.5 py-1.5 rounded-xl bg-black border border-neutral-800 text-xs">
+                                <span class="text-neutral-400">Sequência:</span>
+                                <span class="font-extrabold text-white ml-1 text-sm">${state.quizStreak}x</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="py-8 text-center flex flex-col items-center">
+                        <span class="text-xs font-mono uppercase tracking-widest text-neutral-400 mb-2">
+                            ${state.quizSolved ? 'Excelente! Carregando próximo...' : 'Clique na tecla correspondente no piano acima'}
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                            ${state.quizTargetName}
+                        </h2>
+
+                        <div class="flex items-center gap-2 mt-4">
+                            ${Array.from({ length: totalRequired }).map((_, i) => `
+                                <span class="w-8 h-2 rounded-full transition-all ${i < progressCount ? 'bg-white shadow shadow-white/50' : 'bg-neutral-800'}"></span>
+                            `).join('')}
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-center gap-3 mt-6">
+                            <button onclick="playQuizTargetHint()" class="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-semibold border border-neutral-700 transition flex items-center gap-2">
+                                <i class="fa-solid fa-ear-listen text-white"></i> Ouvir Dica Sonora
+                            </button>
+                            <button onclick="generateNewQuizQuestion()" class="px-4 py-2 rounded-xl bg-white hover:bg-neutral-200 text-black text-xs font-extrabold transition flex items-center gap-2">
+                                <i class="fa-solid fa-forward"></i> Pular
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * =========================================================================
+         * 12. NOTIFICAÇÕES TOAST & INICIALIZAÇÃO
+         * =========================================================================
+         */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const styles = {
+                info: 'bg-neutral-900 border-neutral-700 text-neutral-100',
+                success: 'bg-white border-white text-black font-bold',
+                error: 'bg-neutral-950 border-neutral-500 text-white'
+            };
+
+            toast.className = `px-4 py-2.5 rounded-xl border shadow-xl text-xs font-semibold backdrop-blur-md transition-all transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2200);
+        }
+
+        const pressedComputerKeys = new Set();
+
+        window.addEventListener('keydown', (e) => {
+            if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+            if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+            const key = e.key.toLowerCase();
+            if (QWERTY_MAP.hasOwnProperty(key) && !pressedComputerKeys.has(key)) {
+                pressedComputerKeys.add(key);
+                onPianoKeyPress(QWERTY_MAP[key]);
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            const key = e.key.toLowerCase();
+            pressedComputerKeys.delete(key);
+        });
+
+        window.onload = function () {
+            renderGlobalRootSelector();
+            buildPianoKeyboard();
+            renderStartModule();
+        };
+    </script>
+</body>
+</html>
